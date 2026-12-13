@@ -924,7 +924,7 @@
       white-space: nowrap;
     }
 
-    /* Toast 提示 */
+    /* Toast 提示與復原按鈕 */
     .toast {
       position: absolute;
       top: 64px;
@@ -941,8 +941,25 @@
       transition: opacity 0.2s;
       z-index: 90;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
     }
-    .toast.show { opacity: 1; }
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .toast-undo-btn {
+      background: var(--expense);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -1402,7 +1419,7 @@
       { code: 'EUR', symbol: '€', name: '歐元', rate: 34.8 }
     ];
 
-    const EMOJI_PRESETS = ['☕', '🍜', '🍰', '🍺', '🏃', '🎬', '✈️', '🐱', '💄', '📱', '🎁', '🧾', '🏦', '💎', '🪴', '🎵'];
+    const EMOJI_PRESETS = ['☕', '🍜', '🍰', '🍺', '🏃', '🎬', '✈️', '🐱', '💄', '📱', '🎁', '🧾', '🏦', '💎', '🪴', '🎵','💰','📈','🧧','💼'];
     const COLOR_PRESETS = ['#F97316', '#EF4444', '#EC4899', '#8B5CF6', '#3B82F6', '#14B8A6', '#10B981', '#EAB308', '#64748B'];
 
     let categories = JSON.parse(localStorage.getItem(CATEGORY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
@@ -1613,11 +1630,32 @@
       renderAll();
     });
 
-    function showToast(msg) {
+    let toastTimer = null;
+    function showToast(msg, undoCallback = null) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      clearTimeout(toastTimer);
+      el.innerHTML = '';
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = msg;
+      el.appendChild(textSpan);
+
+      if (typeof undoCallback === 'function') {
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'toast-undo-btn';
+        undoBtn.textContent = '復原';
+        undoBtn.onclick = () => {
+          el.classList.remove('show');
+          undoCallback();
+        };
+        el.appendChild(undoBtn);
+      }
+
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2000);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, undoCallback ? 4000 : 2000);
     }
 
     function getCurrencyMeta(code, fallbackSymbol = 'NT$') {
@@ -1695,8 +1733,9 @@
       }
     }
 
-    // ================= 左滑刪除與明細項目渲染 =================
+    // ================= 左滑刪除與明細項目渲染（防誤觸強化版） =================
     let openedSwipeItem = null;
+    let lastDeletedTx = null;
 
     function closeOpenedSwipe(exceptEl = null) {
       if (openedSwipeItem && openedSwipeItem !== exceptEl) {
@@ -1706,13 +1745,38 @@
       }
     }
 
+    // 上下捲動明細列表時，自動收合已滑開的刪除鈕，避免滑動時誤點
+    document.querySelector('.main-scroll').addEventListener('scroll', () => {
+      closeOpenedSwipe();
+    }, { passive: true });
+
     window.quickDeleteTx = function(id) {
-      transactions = transactions.filter(t => t.id !== id);
+      const targetIndex = transactions.findIndex(t => t.id === id);
+      if (targetIndex === -1) return;
+
+      lastDeletedTx = transactions[targetIndex];
+      transactions.splice(targetIndex, 1);
       saveStorage();
       openedSwipeItem = null;
       renderAll();
-      scheduleAutoCloudSync();
-      showToast('已刪除紀錄');
+
+      // 延遲雲端同步，保留 4 秒復原窗口
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        lastDeletedTx = null;
+        if (gsheetAuto && gsheetUrl) pushToGoogleSheet(true);
+      }, 4200);
+
+      showToast('已刪除紀錄', () => {
+        if (!lastDeletedTx) return;
+        clearTimeout(syncTimer);
+        transactions.push(lastDeletedTx);
+        lastDeletedTx = null;
+        saveStorage();
+        renderAll();
+        scheduleAutoCloudSync();
+        showToast('已復原該筆明細');
+      });
     };
 
     function buildTxItemHtml(t) {
@@ -1743,16 +1807,18 @@
       `;
     }
 
-    // 統一綁定觸控與滑鼠左滑手勢（支援手機觸控與電腦測試）
+    // 統一綁定觸控與滑鼠左滑手勢（加入嚴格方向鎖定與防誤觸門檻）
     function attachSwipeHandlers() {
       const ACTION_WIDTH = 76;
+      const DIRECTION_LOCK_PX = 14; // 手指移動超過 14px 才開始判定滑動方向
+
       document.querySelectorAll('.tx-item').forEach(item => {
         let startX = 0;
         let startY = 0;
         let baseOffset = 0;
         let currentOffset = 0;
         let isDragging = false;
-        let isHorizontal = null;
+        let swipeAxis = null; // 'horizontal' | 'vertical' | null
         let hasMoved = false;
 
         const onStart = (clientX, clientY) => {
@@ -1762,24 +1828,36 @@
           baseOffset = item.dataset.swiped === 'true' ? -ACTION_WIDTH : 0;
           currentOffset = baseOffset;
           isDragging = true;
-          isHorizontal = null;
+          swipeAxis = null;
           hasMoved = false;
           item.classList.add('swiping');
         };
 
-        const onMove = (clientX, clientY) => {
+        const onMove = (clientX, clientY, e = null) => {
           if (!isDragging) return;
           const dx = clientX - startX;
           const dy = clientY - startY;
 
-          if (isHorizontal === null) {
-            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
-              isHorizontal = Math.abs(dx) > Math.abs(dy);
+          // 尚未鎖定方向前，先判斷是垂直捲動還是水平左滑
+          if (swipeAxis === null) {
+            if (Math.abs(dx) < DIRECTION_LOCK_PX && Math.abs(dy) < DIRECTION_LOCK_PX) {
+              return; // 忽略微小手震
+            }
+            // 必須水平位移明顯大於垂直位移（1.8倍以上），才認定為左右滑動
+            if (Math.abs(dx) > Math.abs(dy) * 1.8) {
+              swipeAxis = 'horizontal';
+            } else {
+              swipeAxis = 'vertical';
+              return;
             }
           }
-          if (!isHorizontal) return;
 
+          // 一旦鎖定為上下滑動，整段手勢完全不移動卡片
+          if (swipeAxis === 'vertical') return;
+
+          if (e && e.cancelable) e.preventDefault();
           hasMoved = true;
+
           let nextX = baseOffset + dx;
           if (nextX > 0) nextX = 0;
           if (nextX < -ACTION_WIDTH) nextX = -ACTION_WIDTH;
@@ -1792,8 +1870,9 @@
           isDragging = false;
           item.classList.remove('swiping');
 
-          if (isHorizontal) {
-            if (currentOffset <= -ACTION_WIDTH * 0.45) {
+          if (swipeAxis === 'horizontal') {
+            // 需明確左滑超過 65% 寬度才停留展開，否則自動彈回
+            if (currentOffset <= -ACTION_WIDTH * 0.65) {
               item.style.transform = `translateX(-${ACTION_WIDTH}px)`;
               item.dataset.swiped = 'true';
               openedSwipeItem = item;
@@ -1805,7 +1884,7 @@
           }
         };
 
-        // 觸控事件
+        // 觸控事件（設為 passive: false 以在水平滑動時鎖定畫面不上下晃動）
         item.addEventListener('touchstart', e => {
           const t = e.touches[0];
           onStart(t.clientX, t.clientY);
@@ -1813,8 +1892,8 @@
 
         item.addEventListener('touchmove', e => {
           const t = e.touches[0];
-          onMove(t.clientX, t.clientY);
-        }, { passive: true });
+          onMove(t.clientX, t.clientY, e);
+        }, { passive: false });
 
         item.addEventListener('touchend', onEnd);
         item.addEventListener('touchcancel', onEnd);
