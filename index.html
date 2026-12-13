@@ -233,9 +233,11 @@
     .tx-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tx-note { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .tx-amount { font-size: 15px; font-weight: 700; flex-shrink: 0; margin-left: 8px; }
+    .tx-right { text-align: right; flex-shrink: 0; margin-left: 8px; }
+    .tx-amount { font-size: 15px; font-weight: 700; }
     .tx-amount.expense { color: var(--expense); }
     .tx-amount.income { color: var(--income); }
+    .tx-twd-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
 
     .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
 
@@ -375,10 +377,10 @@
       background: var(--bg-app);
       border-radius: 24px 24px 0 0;
       padding: 14px 16px calc(env(safe-area-inset-bottom, 10px) + 10px);
-      max-height: 94dvh;
+      max-height: 95dvh;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .drawer-header { display: flex; justify-content: space-between; align-items: center; }
@@ -403,46 +405,101 @@
     }
     .type-btn.active { background: var(--accent); color: var(--accent-text); }
 
-    /* 金額與算式顯示區 */
+    /* 金額與多幣別顯示區 */
     .amount-display {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 16px;
-      padding: 10px 16px;
+      padding: 9px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
-    .amount-cat { font-size: 13px; font-weight: 600; color: var(--text-secondary); flex-shrink: 0; }
+    .amount-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .amount-cat { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .currency-select {
+      background: var(--bg-card-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .amount-right {
       text-align: right;
       min-width: 0;
       flex: 1;
     }
     .expr-preview {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-muted);
-      min-height: 16px;
+      min-height: 15px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .amount-display strong {
       display: block;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 800;
       line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .twd-convert-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--income);
+      margin-top: 2px;
+    }
+
+    /* 外幣匯率調整列 */
+    .fx-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .fx-bar.show { display: flex; }
+    .fx-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .fx-input {
+      width: 76px;
+      background: var(--bg-card-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: right;
+    }
 
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      max-height: 136px;
+      gap: 6px;
+      max-height: 126px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -450,7 +507,7 @@
     .cat-chip {
       background: var(--bg-card);
       border: 1.5px solid var(--border-color);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 6px 4px;
       text-align: center;
       cursor: pointer;
@@ -458,7 +515,7 @@
     }
     .cat-chip.selected { border-color: var(--accent); background: var(--bg-card-secondary); }
     .cat-chip.manage-chip { border-style: dashed; color: var(--text-secondary); }
-    .cat-chip div { font-size: 16px; margin-bottom: 2px; }
+    .cat-chip div { font-size: 16px; margin-bottom: 1px; }
     .cat-chip span { font-size: 11px; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .meta-row { display: grid; grid-template-columns: 130px 1fr; gap: 8px; }
@@ -484,7 +541,7 @@
       background: var(--key-bg);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      height: 41px;
+      height: 40px;
       font-size: 17px;
       font-weight: 700;
       color: var(--text-primary);
@@ -507,8 +564,8 @@
       font-size: 15px;
     }
 
-    /* 分類管理抽屜專屬樣式 */
-    .cat-manage-list {
+    /* 管理抽屜共用樣式 */
+    .manage-list {
       max-height: 230px;
       overflow-y: auto;
       display: flex;
@@ -516,7 +573,7 @@
       gap: 8px;
     }
 
-    .cat-manage-row {
+    .manage-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -524,13 +581,14 @@
       border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 10px 12px;
+      gap: 8px;
     }
 
-    .cat-manage-info { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+    .manage-info { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
 
     .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
-    .add-cat-box {
+    .add-box {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 16px;
@@ -576,8 +634,8 @@
       color: var(--accent-text);
       border: none;
       border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14px;
+      padding: 9px 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -644,16 +702,16 @@
       <!-- 分頁 1：收支明細 -->
       <section id="page-list" class="tab-page active">
         <div class="hero-card">
-          <div class="hero-label">本月結餘</div>
-          <div class="hero-balance" id="heroBalance">$0</div>
+          <div class="hero-label">本月結餘 (折合台幣 TWD)</div>
+          <div class="hero-balance" id="heroBalance">NT$0</div>
           <div class="hero-stats">
             <div class="stat-item">
-              <span>本月總支出</span>
-              <strong id="heroExpense" style="color:#FCA5A5;">$0</strong>
+              <span>本月總支出 (TWD)</span>
+              <strong id="heroExpense" style="color:#FCA5A5;">NT$0</strong>
             </div>
             <div class="stat-item">
-              <span>本月總收入</span>
-              <strong id="heroIncome" style="color:#6EE7B7;">$0</strong>
+              <span>本月總收入 (TWD)</span>
+              <strong id="heroIncome" style="color:#6EE7B7;">NT$0</strong>
             </div>
           </div>
         </div>
@@ -663,12 +721,12 @@
       <!-- 分頁 2：消費分析 -->
       <section id="page-chart" class="tab-page">
         <div class="card-box">
-          <div style="font-weight:700;font-size:15px;">支出分類佔比</div>
+          <div style="font-weight:700;font-size:15px;">支出分類佔比 (折合台幣)</div>
           <div class="chart-wrap">
             <canvas id="donutCanvas" width="420" height="420" style="width:210px;height:210px;"></canvas>
             <div class="chart-center">
-              <span>總支出</span>
-              <strong id="chartTotal">$0</strong>
+              <span>總支出 (TWD)</span>
+              <strong id="chartTotal">NT$0</strong>
             </div>
           </div>
           <div id="categoryBreakdown"></div>
@@ -677,6 +735,19 @@
 
       <!-- 分頁 3：設定與備份 -->
       <section id="page-backup" class="tab-page">
+        <button class="action-card" id="btnOpenCurrencyManager">
+          <div class="action-left">
+            <div class="action-badge">
+              <span style="font-size:18px;font-weight:800;">💱</span>
+            </div>
+            <div class="action-text">
+              <strong>多幣別與預設匯率設定</strong>
+              <span>自訂日圓、美金、韓元等幣別符號與匯率</span>
+            </div>
+          </div>
+          <span style="color:var(--text-secondary);font-weight:700;">&gt;</span>
+        </button>
+
         <button class="action-card" id="btnOpenCatManager">
           <div class="action-left">
             <div class="action-badge">
@@ -706,7 +777,7 @@
             </div>
             <div class="action-text">
               <strong>匯出 Excel 表格 (.CSV)</strong>
-              <span>支援 Excel 直接開啟</span>
+              <span>含原幣別、匯率與折合台幣欄位</span>
             </div>
           </div>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -727,7 +798,7 @@
             </div>
             <div class="action-text">
               <strong>匯出完整備份 (.JSON)</strong>
-              <span>包含記帳明細與自訂分類設定</span>
+              <span>包含明細、自訂分類與幣別匯率設定</span>
             </div>
           </div>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -812,11 +883,25 @@
           </div>
         </div>
 
+        <!-- 金額與幣別切換區 -->
         <div class="amount-display">
-          <span class="amount-cat" id="selectedCatLabel">飲食</span>
+          <div class="amount-left-col">
+            <span class="amount-cat" id="selectedCatLabel">🍱 飲食</span>
+            <select id="currencySelect" class="currency-select" aria-label="選擇幣別"></select>
+          </div>
           <div class="amount-right">
             <div class="expr-preview" id="exprPreview"></div>
-            <strong id="amountText">$0</strong>
+            <strong id="amountText">NT$0</strong>
+            <div class="twd-convert-hint" id="twdConvertHint"></div>
+          </div>
+        </div>
+
+        <!-- 選擇外幣時顯示的匯率微調列 -->
+        <div class="fx-bar" id="fxBar">
+          <span>對台幣匯率 (1 <span id="fxCodeLabel">JPY</span> =)</span>
+          <div class="fx-input-group">
+            <input type="number" id="fxRateInput" class="fx-input" step="any" min="0.0001" />
+            <span>TWD</span>
           </div>
         </div>
 
@@ -827,7 +912,7 @@
           <input type="text" id="txNote" class="meta-input" placeholder="輸入備註（選填）" />
         </div>
 
-        <!-- 含加減乘除的四則運算計算機鍵盤 -->
+        <!-- 四則運算計算機鍵盤 -->
         <div class="keypad" id="keypad">
           <button class="key-btn key-op" data-key="C">C</button>
           <button class="key-btn key-op" data-key="/">÷</button>
@@ -852,7 +937,7 @@
           <button class="key-btn" data-key="00">00</button>
           <button class="key-btn" data-key="0">0</button>
           <button class="key-btn" data-key=".">.</button>
-          <button class="key-btn key-save" id="btnSaveAction" data-key="SAVE">儲存</button>
+          <button class="key-btn key-save" data-key="SAVE">儲存</button>
         </div>
       </div>
     </div>
@@ -868,7 +953,7 @@
           <button class="icon-btn" id="closeCatManagerBtn" aria-label="關閉">✕</button>
         </div>
 
-        <div class="add-cat-box">
+        <div class="add-box">
           <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">新增分類項目</div>
           <div class="emoji-picker" id="emojiPicker"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -882,7 +967,33 @@
         </div>
 
         <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-top:2px;">現有分類列表</div>
-        <div class="cat-manage-list" id="catManageList"></div>
+        <div class="manage-list" id="catManageList"></div>
+      </div>
+    </div>
+
+    <!-- 多幣別管理抽屜 -->
+    <div class="overlay" id="currencyManagerOverlay" style="z-index: 65;">
+      <div class="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header">
+          <strong style="font-size:16px;">多幣別與匯率管理</strong>
+          <button class="icon-btn" id="closeCurrencyManagerBtn" aria-label="關閉">✕</button>
+        </div>
+
+        <div class="add-box">
+          <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">新增自訂幣別</div>
+          <div style="display:grid;grid-template-columns:1fr 80px 1fr;gap:6px;">
+            <input type="text" id="newCurCode" class="meta-input" maxlength="6" placeholder="代碼(如 THB)" />
+            <input type="text" id="newCurSymbol" class="meta-input" maxlength="5" placeholder="符號(฿)" />
+            <input type="number" id="newCurRate" class="meta-input" step="any" placeholder="對台幣匯率" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="newCurName" class="meta-input" maxlength="10" placeholder="貨幣名稱（如：泰銖）" />
+            <button type="button" class="primary-btn" id="btnAddCurrency">新增幣別</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-top:2px;">已啟用幣別（可隨時修改預設匯率）</div>
+        <div class="manage-list" id="currencyManageList"></div>
       </div>
     </div>
   </div>
@@ -890,6 +1001,7 @@
   <script>
     const STORAGE_KEY = 'mobile_expense_tracker_v1';
     const CATEGORY_KEY = 'mobile_expense_categories_v1';
+    const CURRENCY_KEY = 'mobile_expense_currencies_v1';
     const THEME_KEY = 'mobile_expense_theme_v1';
 
     const DEFAULT_CATEGORIES = {
@@ -911,14 +1023,27 @@
       ]
     };
 
+    const DEFAULT_CURRENCIES = [
+      { code: 'TWD', symbol: 'NT$', name: '新台幣', rate: 1 },
+      { code: 'JPY', symbol: '¥', name: '日圓', rate: 0.21 },
+      { code: 'USD', symbol: 'US$', name: '美金', rate: 32.5 },
+      { code: 'KRW', symbol: '₩', name: '韓元', rate: 0.023 },
+      { code: 'HKD', symbol: 'HK$', name: '港幣', rate: 4.18 },
+      { code: 'EUR', symbol: '€', name: '歐元', rate: 34.8 }
+    ];
+
     const EMOJI_PRESETS = ['☕', '🍜', '🍰', '🍺', '🏃', '🎬', '✈️', '🐱', '💄', '📱', '🎁', '🧾', '🏦', '💎', '🪴', '🎵'];
     const COLOR_PRESETS = ['#F97316', '#EF4444', '#EC4899', '#8B5CF6', '#3B82F6', '#14B8A6', '#10B981', '#EAB308', '#64748B'];
 
     let categories = JSON.parse(localStorage.getItem(CATEGORY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+    let currencies = JSON.parse(localStorage.getItem(CURRENCY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CURRENCIES));
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
     let viewDate = new Date();
     let currentType = 'expense';
     let selectedCatId = categories.expense[0]?.id || 'food';
+    let selectedCurrency = 'TWD';
+    let currentRate = 1;
     let exprStr = '0';
     let editingId = null;
 
@@ -929,6 +1054,10 @@
 
     function saveCategories() {
       localStorage.setItem(CATEGORY_KEY, JSON.stringify(categories));
+    }
+
+    function saveCurrencies() {
+      localStorage.setItem(CURRENCY_KEY, JSON.stringify(currencies));
     }
 
     function saveStorage() {
@@ -964,9 +1093,20 @@
       setTimeout(() => el.classList.remove('show'), 1800);
     }
 
-    function formatMoney(num) {
+    function getCurrencyMeta(code, fallbackSymbol = 'NT$') {
+      return currencies.find(c => c.code === code) || { code: code || 'TWD', symbol: fallbackSymbol, name: code || '新台幣', rate: 1 };
+    }
+
+    function formatMoney(num, symbol = 'NT$') {
       const rounded = Math.round(num * 100) / 100;
-      return '$' + rounded.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+      return symbol + rounded.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+    }
+
+    // 取得單筆紀錄的折合台幣金額（相容舊版無 twdAmount 欄位之資料）
+    function getTxTwdAmount(t) {
+      if (typeof t.twdAmount === 'number' && !isNaN(t.twdAmount)) return t.twdAmount;
+      const rate = typeof t.rate === 'number' ? t.rate : 1;
+      return Math.round(Number(t.amount) * rate);
     }
 
     function getMonthKey(d) {
@@ -983,7 +1123,7 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // 安全四則運算求值（支援先乘除後加減）
+    // 安全四則運算求值
     function evaluateExpression(expr) {
       const cleaned = expr.replace(/[+\-*/.]+$/, '');
       if (!cleaned) return 0;
@@ -1006,21 +1146,31 @@
     }
 
     function updateAmountDisplay() {
+      const curMeta = getCurrencyMeta(selectedCurrency);
       const displayExpr = formatExprDisplay(exprStr);
       const previewEl = document.getElementById('exprPreview');
       const amountEl = document.getElementById('amountText');
+      const hintEl = document.getElementById('twdConvertHint');
+
+      const numericVal = evaluateExpression(exprStr);
 
       if (hasOperator(exprStr)) {
-        const liveVal = evaluateExpression(exprStr);
         previewEl.textContent = displayExpr;
-        amountEl.textContent = isNaN(liveVal) ? '錯誤' : '$' + liveVal;
+        amountEl.textContent = isNaN(numericVal) ? '錯誤' : curMeta.symbol + numericVal;
       } else {
         previewEl.textContent = '';
-        amountEl.textContent = '$' + displayExpr;
+        amountEl.textContent = curMeta.symbol + displayExpr;
+      }
+
+      if (selectedCurrency !== 'TWD' && !isNaN(numericVal)) {
+        const twdEst = Math.round(numericVal * currentRate);
+        hintEl.textContent = `≈ NT$${twdEst.toLocaleString('zh-TW')}`;
+      } else {
+        hintEl.textContent = '';
       }
     }
 
-    // 渲染主畫面
+    // 渲染主畫面（明細顯示原幣別，總計與小計以台幣計算）
     function renderAll() {
       const y = viewDate.getFullYear();
       const m = viewDate.getMonth() + 1;
@@ -1031,16 +1181,17 @@
         .filter(t => t.date.startsWith(monthPrefix))
         .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
-      let expense = 0;
-      let income = 0;
+      let expenseTwd = 0;
+      let incomeTwd = 0;
       monthTx.forEach(t => {
-        if (t.type === 'expense') expense += Number(t.amount);
-        else income += Number(t.amount);
+        const twd = getTxTwdAmount(t);
+        if (t.type === 'expense') expenseTwd += twd;
+        else incomeTwd += twd;
       });
 
-      document.getElementById('heroExpense').textContent = formatMoney(expense);
-      document.getElementById('heroIncome').textContent = formatMoney(income);
-      document.getElementById('heroBalance').textContent = formatMoney(income - expense);
+      document.getElementById('heroExpense').textContent = formatMoney(expenseTwd, 'NT$');
+      document.getElementById('heroIncome').textContent = formatMoney(incomeTwd, 'NT$');
+      document.getElementById('heroBalance').textContent = formatMoney(incomeTwd - expenseTwd, 'NT$');
 
       const container = document.getElementById('txListContainer');
       if (monthTx.length === 0) {
@@ -1054,9 +1205,19 @@
 
         container.innerHTML = Object.keys(grouped).map(date => {
           const items = grouped[date];
-          const daySum = items.reduce((acc, cur) => acc + (cur.type === 'expense' ? -cur.amount : cur.amount), 0);
+          const daySumTwd = items.reduce((acc, cur) => {
+            const twd = getTxTwdAmount(cur);
+            return acc + (cur.type === 'expense' ? -twd : twd);
+          }, 0);
+
           const rows = items.map(t => {
             const cat = getCategoryMeta(t.type, t.category, t.categoryName || '已移除分類');
+            const curCode = t.currency || 'TWD';
+            const curMeta = getCurrencyMeta(curCode, t.currencySymbol || 'NT$');
+            const symbol = t.currencySymbol || curMeta.symbol;
+            const twdVal = getTxTwdAmount(t);
+            const isForeign = curCode !== 'TWD';
+
             return `
               <div class="tx-item" onclick="openEditTx(${t.id})">
                 <div class="tx-left">
@@ -1066,7 +1227,10 @@
                     ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
                   </div>
                 </div>
-                <div class="tx-amount ${t.type}">${t.type === 'expense' ? '-' : '+'}${formatMoney(t.amount)}</div>
+                <div class="tx-right">
+                  <div class="tx-amount ${t.type}">${t.type === 'expense' ? '-' : '+'}${formatMoney(t.amount, symbol)}</div>
+                  ${isForeign ? `<div class="tx-twd-sub">≈ NT$${twdVal.toLocaleString('zh-TW')}</div>` : ''}
+                </div>
               </div>
             `;
           }).join('');
@@ -1074,7 +1238,7 @@
           return `
             <div class="section-title">
               <span>${date}</span>
-              <span>${daySum >= 0 ? '+' : ''}${formatMoney(daySum)}</span>
+              <span>${daySumTwd >= 0 ? '+' : ''}NT$${Math.round(daySumTwd).toLocaleString('zh-TW')}</span>
             </div>
             <div class="tx-group">${rows}</div>
           `;
@@ -1086,12 +1250,12 @@
       }
     }
 
-    // 繪製消費分析環形圖
+    // 繪製消費分析環形圖（統一以台幣加總）
     function renderChart() {
       const monthPrefix = getMonthKey(viewDate);
       const expenses = transactions.filter(t => t.date.startsWith(monthPrefix) && t.type === 'expense');
-      const total = expenses.reduce((s, t) => s + Number(t.amount), 0);
-      document.getElementById('chartTotal').textContent = formatMoney(total);
+      const totalTwd = expenses.reduce((s, t) => s + getTxTwdAmount(t), 0);
+      document.getElementById('chartTotal').textContent = formatMoney(totalTwd, 'NT$');
 
       const map = {};
       expenses.forEach(t => {
@@ -1100,7 +1264,7 @@
           const meta = getCategoryMeta('expense', key, t.categoryName || '已移除分類');
           map[key] = { ...meta, val: 0 };
         }
-        map[key].val += Number(t.amount);
+        map[key].val += getTxTwdAmount(t);
       });
 
       const sorted = Object.values(map).sort((a, b) => b.val - a.val);
@@ -1112,7 +1276,7 @@
       const cx = 210, cy = 210, radius = 155, lineWidth = 42;
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-      if (total === 0) {
+      if (totalTwd === 0) {
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.strokeStyle = isDark ? '#1E293B' : '#E2E8F0';
@@ -1125,7 +1289,7 @@
 
       let startAngle = -Math.PI / 2;
       sorted.forEach(item => {
-        const slice = (item.val / total) * Math.PI * 2;
+        const slice = (item.val / totalTwd) * Math.PI * 2;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, startAngle, startAngle + slice);
         ctx.strokeStyle = item.color;
@@ -1135,12 +1299,12 @@
       });
 
       document.getElementById('categoryBreakdown').innerHTML = sorted.map(item => {
-        const pct = ((item.val / total) * 100).toFixed(1);
+        const pct = ((item.val / totalTwd) * 100).toFixed(1);
         return `
           <div class="cat-bar-item">
             <div class="cat-bar-head">
               <span>${item.icon} ${escapeHtml(item.name)} (${pct}%)</span>
-              <span>${formatMoney(item.val)}</span>
+              <span>${formatMoney(item.val, 'NT$')}</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${pct}%;background:${item.color};"></div>
@@ -1172,7 +1336,47 @@
       renderAll();
     });
 
-    // 記帳抽屜控制
+    // 記帳抽屜與幣別選單渲染
+    function renderCurrencySelect() {
+      const sel = document.getElementById('currencySelect');
+      sel.innerHTML = currencies.map(c =>
+        `<option value="${c.code}">${c.code} (${c.symbol})</option>`
+      ).join('') + `<option value="__MANAGE__">⚙️ 管理幣別...</option>`;
+      sel.value = selectedCurrency;
+    }
+
+    function syncFxBarUI() {
+      const fxBar = document.getElementById('fxBar');
+      if (selectedCurrency === 'TWD') {
+        fxBar.classList.remove('show');
+        currentRate = 1;
+      } else {
+        fxBar.classList.add('show');
+        document.getElementById('fxCodeLabel').textContent = selectedCurrency;
+        document.getElementById('fxRateInput').value = currentRate;
+      }
+      updateAmountDisplay();
+    }
+
+    document.getElementById('currencySelect').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (val === '__MANAGE__') {
+        e.target.value = selectedCurrency;
+        openCurrencyManager();
+        return;
+      }
+      selectedCurrency = val;
+      const meta = getCurrencyMeta(selectedCurrency);
+      currentRate = meta.rate;
+      syncFxBarUI();
+    });
+
+    document.getElementById('fxRateInput').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      currentRate = (!isNaN(val) && val > 0) ? val : 0;
+      updateAmountDisplay();
+    });
+
     function renderCategoryGrid() {
       const list = categories[currentType] || [];
       if (!list.some(c => c.id === selectedCatId)) {
@@ -1200,10 +1404,13 @@
     };
 
     function openDrawer(tx = null) {
+      renderCurrencySelect();
       if (tx) {
         editingId = tx.id;
         currentType = tx.type;
         selectedCatId = tx.category;
+        selectedCurrency = tx.currency || 'TWD';
+        currentRate = typeof tx.rate === 'number' ? tx.rate : getCurrencyMeta(selectedCurrency).rate;
         exprStr = String(tx.amount);
         document.getElementById('txDate').value = tx.date;
         document.getElementById('txNote').value = tx.note || '';
@@ -1212,6 +1419,8 @@
         editingId = null;
         currentType = 'expense';
         selectedCatId = categories.expense[0]?.id || 'food';
+        selectedCurrency = 'TWD';
+        currentRate = 1;
         exprStr = '0';
         const today = new Date();
         const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -1220,11 +1429,12 @@
         document.getElementById('btnDeleteTx').style.display = 'none';
       }
 
+      document.getElementById('currencySelect').value = selectedCurrency;
       document.querySelectorAll('[data-type]').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-type') === currentType);
       });
       renderCategoryGrid();
-      updateAmountDisplay();
+      syncFxBarUI();
       document.getElementById('drawerOverlay').classList.add('open');
     }
 
@@ -1285,34 +1495,38 @@
           showToast('請輸入大於 0 的有效金額');
           return;
         }
+        if (selectedCurrency !== 'TWD' && (!currentRate || currentRate <= 0)) {
+          showToast('請輸入有效的匯率');
+          return;
+        }
+
         const dateVal = document.getElementById('txDate').value;
         const noteVal = document.getElementById('txNote').value.trim();
         const catMeta = getCategoryMeta(currentType, selectedCatId);
+        const curMeta = getCurrencyMeta(selectedCurrency);
+        const rateUsed = selectedCurrency === 'TWD' ? 1 : currentRate;
+        const twdAmount = Math.round(val * rateUsed);
+
+        const recordPayload = {
+          id: editingId !== null ? editingId : Date.now(),
+          type: currentType,
+          category: selectedCatId,
+          categoryName: catMeta.name,
+          amount: val,
+          currency: selectedCurrency,
+          currencySymbol: curMeta.symbol,
+          rate: rateUsed,
+          twdAmount: twdAmount,
+          date: dateVal,
+          note: noteVal
+        };
 
         if (editingId !== null) {
           const idx = transactions.findIndex(t => t.id === editingId);
-          if (idx !== -1) {
-            transactions[idx] = {
-              id: editingId,
-              type: currentType,
-              category: selectedCatId,
-              categoryName: catMeta.name,
-              amount: val,
-              date: dateVal,
-              note: noteVal
-            };
-          }
+          if (idx !== -1) transactions[idx] = recordPayload;
           showToast('已更新紀錄');
         } else {
-          transactions.push({
-            id: Date.now(),
-            type: currentType,
-            category: selectedCatId,
-            categoryName: catMeta.name,
-            amount: val,
-            date: dateVal,
-            note: noteVal
-          });
+          transactions.push(recordPayload);
           showToast('已新增記帳');
         }
 
@@ -1337,7 +1551,6 @@
           exprStr += currentNum === '' ? '0.' : '.';
         }
       } else {
-        // 數字鍵 0-9 或 00
         const parts = exprStr.split(/[+\-*/]/);
         const currentNum = parts[parts.length - 1];
         if (currentNum === '0') {
@@ -1369,8 +1582,8 @@
 
       const list = categories[manageType] || [];
       document.getElementById('catManageList').innerHTML = list.map(c => `
-        <div class="cat-manage-row">
-          <div class="cat-manage-info">
+        <div class="manage-row">
+          <div class="manage-info">
             <span style="font-size:20px;">${c.icon}</span>
             <span>${escapeHtml(c.name)}</span>
             <span class="color-dot" style="background:${c.color};"></span>
@@ -1450,17 +1663,108 @@
       document.getElementById('catManagerOverlay').classList.remove('open');
     });
 
+    // ================= 多幣別管理邏輯 =================
+    function renderCurrencyManager() {
+      document.getElementById('currencyManageList').innerHTML = currencies.map((c, idx) => `
+        <div class="manage-row">
+          <div class="manage-info" style="min-width:0;">
+            <span style="background:var(--bg-card-secondary);padding:4px 8px;border-radius:8px;font-size:12px;">${escapeHtml(c.symbol)}</span>
+            <div>
+              <div>${escapeHtml(c.code)} · ${escapeHtml(c.name)}</div>
+              ${c.code === 'TWD' ? '<div style="font-size:11px;color:var(--text-secondary);">基準結算貨幣</div>' : ''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${c.code !== 'TWD' ? `
+              <input type="number" class="fx-input" step="any" value="${c.rate}" onchange="updateDefaultRate(${idx}, this.value)" title="預設對台幣匯率" />
+              <button type="button" class="danger-btn" style="padding:6px 10px;" onclick="deleteCurrency('${c.code}')">刪除</button>
+            ` : '<span style="font-size:12px;color:var(--text-secondary);font-weight:700;">1.0</span>'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.openCurrencyManager = function() {
+      renderCurrencyManager();
+      document.getElementById('currencyManagerOverlay').classList.add('open');
+    };
+
+    window.updateDefaultRate = function(idx, val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num > 0) {
+        currencies[idx].rate = num;
+        saveCurrencies();
+        if (selectedCurrency === currencies[idx].code) {
+          currentRate = num;
+          syncFxBarUI();
+        }
+        showToast(`已更新 ${currencies[idx].code} 預設匯率`);
+      }
+    };
+
+    window.deleteCurrency = function(code) {
+      if (code === 'TWD') return;
+      currencies = currencies.filter(c => c.code !== code);
+      saveCurrencies();
+      if (selectedCurrency === code) {
+        selectedCurrency = 'TWD';
+        syncFxBarUI();
+      }
+      renderCurrencySelect();
+      renderCurrencyManager();
+      showToast(`已移除 ${code}`);
+    };
+
+    document.getElementById('btnAddCurrency').addEventListener('click', () => {
+      const code = document.getElementById('newCurCode').value.trim().toUpperCase();
+      const symbol = document.getElementById('newCurSymbol').value.trim();
+      const rate = parseFloat(document.getElementById('newCurRate').value);
+      const name = document.getElementById('newCurName').value.trim() || code;
+
+      if (!code || !symbol) return showToast('請輸入幣別代碼與符號');
+      if (isNaN(rate) || rate <= 0) return showToast('請輸入大於 0 的匯率');
+      if (currencies.some(c => c.code === code)) return showToast('此幣別代碼已存在');
+
+      currencies.push({ code, symbol, name, rate });
+      saveCurrencies();
+      document.getElementById('newCurCode').value = '';
+      document.getElementById('newCurSymbol').value = '';
+      document.getElementById('newCurRate').value = '';
+      document.getElementById('newCurName').value = '';
+
+      selectedCurrency = code;
+      currentRate = rate;
+      renderCurrencySelect();
+      syncFxBarUI();
+      renderCurrencyManager();
+      showToast(`已新增 ${code} (${symbol})`);
+    });
+
+    document.getElementById('btnOpenCurrencyManager').addEventListener('click', openCurrencyManager);
+    document.getElementById('closeCurrencyManagerBtn').addEventListener('click', () => {
+      document.getElementById('currencyManagerOverlay').classList.remove('open');
+    });
+    document.getElementById('currencyManagerOverlay').addEventListener('click', () => {
+      document.getElementById('currencyManagerOverlay').classList.remove('open');
+    });
+
     // ================= 備份與匯出 =================
     document.getElementById('btnExportCsv').addEventListener('click', () => {
       if (transactions.length === 0) return showToast('目前沒有資料可匯出');
-      const header = ['日期', '收支類型', '分類', '金額', '備註'];
+      const header = ['日期', '收支類型', '分類', '原幣別', '原幣金額', '匯率', '折合台幣(TWD)', '備註'];
       const rows = transactions.map(t => {
         const cat = getCategoryMeta(t.type, t.category, t.categoryName || '已移除分類');
+        const curCode = t.currency || 'TWD';
+        const rate = typeof t.rate === 'number' ? t.rate : 1;
+        const twd = getTxTwdAmount(t);
         return [
           t.date,
           t.type === 'expense' ? '支出' : '收入',
           cat.name,
+          curCode,
           t.amount,
+          rate,
+          twd,
           `"${(t.note || '').replace(/"/g, '""')}"`
         ].join(',');
       });
@@ -1471,9 +1775,10 @@
 
     document.getElementById('btnExportJson').addEventListener('click', () => {
       const backupPayload = {
-        version: 2,
+        version: 3,
         transactions,
-        categories
+        categories,
+        currencies
       };
       downloadFile(JSON.stringify(backupPayload, null, 2), `記帳備份_${getMonthKey(viewDate)}.json`, 'application/json');
       showToast('已匯出 JSON 備份');
@@ -1507,6 +1812,10 @@
             if (parsed.categories) {
               categories = parsed.categories;
               saveCategories();
+            }
+            if (parsed.currencies) {
+              currencies = parsed.currencies;
+              saveCurrencies();
             }
           } else {
             throw new Error('格式錯誤');
