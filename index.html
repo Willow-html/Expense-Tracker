@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" id="metaThemeColor" content="#F4F5F7" />
-  <title>極簡記帳本</title>
+  <title>極簡手機記帳本</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <style>
@@ -312,7 +312,7 @@
       margin-bottom: 10px;
     }
 
-    /* 列表區塊 */
+    /* 列表與左滑刪除區塊 */
     .section-title {
       font-size: 13px;
       font-weight: 700;
@@ -331,15 +331,50 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .tx-swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--expense);
+    }
+    .tx-swipe-wrap:last-child {
+      border-bottom: none;
+    }
+
+    .tx-delete-action {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 76px;
+      background-color: var(--expense);
+      color: #FFFFFF;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1;
+    }
+
     .tx-item {
+      position: relative;
+      z-index: 2;
+      background-color: var(--bg-card);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 13px 14px;
-      border-bottom: 1px solid var(--border-color);
       cursor: pointer;
+      touch-action: pan-y;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
-    .tx-item:last-child { border-bottom: none; }
+    .tx-item.swiping {
+      transition: none;
+    }
 
     .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
@@ -1023,7 +1058,7 @@
 
       <!-- 分頁 3：設定與備份 -->
       <section id="page-backup" class="tab-page">
-        <!-- 1. Google 試算表雲端自動同步卡片 -->
+        <!-- Google 試算表雲端自動同步卡片 -->
         <div class="cloud-card">
           <div class="cloud-header">
             <div class="action-left">
@@ -1049,27 +1084,6 @@
             <button type="button" class="primary-btn" id="btnPushCloud">立即同步至試算表</button>
             <button type="button" class="secondary-btn" id="btnPullCloud">從試算表還原資料</button>
           </div>
-        </div>
-
-        <!-- 2. 本機每日首筆異動自動下載開關 -->
-        <div class="action-card" style="cursor:default;">
-          <div class="action-left">
-            <div class="action-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </div>
-            <div class="action-text">
-              <strong>本機每日首筆自動下載備份</strong>
-              <span id="autoBackupStatusText">每天首次異動自動下載 JSON（建議將瀏覽器預設下載設為 Expense Tracker 資料夾）</span>
-            </div>
-          </div>
-          <label class="switch-toggle" aria-label="切換本機每日自動下載備份">
-            <input type="checkbox" id="autoBackupSwitch" checked />
-            <span class="switch-slider"></span>
-          </label>
         </div>
 
         <button class="action-card" id="btnOpenCurrencyManager">
@@ -1360,10 +1374,6 @@
     const GSHEET_AUTO_KEY = 'mobile_expense_gsheet_auto_v1';
     const GSHEET_LAST_SYNC_KEY = 'mobile_expense_gsheet_lastsync_v1';
 
-    // 本機每日首筆自動下載備份設定
-    const AUTO_BACKUP_ENABLED_KEY = 'mobile_expense_autobackup_enabled_v1';
-    const AUTO_BACKUP_LAST_DATE_KEY = 'mobile_expense_autobackup_lastdate_v1';
-
     const DEFAULT_CATEGORIES = {
       expense: [
         { id: 'food', name: '飲食', icon: '🍱', color: '#F97316' },
@@ -1405,9 +1415,6 @@
     let gsheetLastSync = localStorage.getItem(GSHEET_LAST_SYNC_KEY) || '';
     let syncTimer = null;
 
-    let autoBackupEnabled = localStorage.getItem(AUTO_BACKUP_ENABLED_KEY) !== 'false';
-    let lastAutoBackupDate = localStorage.getItem(AUTO_BACKUP_LAST_DATE_KEY) || '';
-
     let viewDate = new Date();
     let jumpPickerYear = viewDate.getFullYear();
     let searchQuery = '';
@@ -1448,46 +1455,7 @@
       };
     }
 
-    // ================= 1. 本機每日首筆自動下載備份邏輯 =================
-    function syncAutoBackupUI() {
-      const sw = document.getElementById('autoBackupSwitch');
-      const txt = document.getElementById('autoBackupStatusText');
-      sw.checked = autoBackupEnabled;
-      if (!autoBackupEnabled) {
-        txt.textContent = '已關閉（僅手動匯出或雲端同步）';
-      } else if (lastAutoBackupDate) {
-        txt.textContent = `已開啟（上次下載：${lastAutoBackupDate}）· 建議設預設下載至 Expense Tracker 資料夾`;
-      } else {
-        txt.textContent = '每天首次異動自動下載 JSON · 建議設預設下載至 Expense Tracker 資料夾';
-      }
-    }
-    syncAutoBackupUI();
-
-    document.getElementById('autoBackupSwitch').addEventListener('change', (e) => {
-      autoBackupEnabled = e.target.checked;
-      localStorage.setItem(AUTO_BACKUP_ENABLED_KEY, String(autoBackupEnabled));
-      syncAutoBackupUI();
-      showToast(autoBackupEnabled ? '已開啟本機每日首筆自動下載' : '已關閉本機自動下載');
-    });
-
-    function checkAndTriggerDailyAutoBackup(actionToastMsg) {
-      const todayIso = getTodayIso();
-      if (autoBackupEnabled && lastAutoBackupDate !== todayIso) {
-        lastAutoBackupDate = todayIso;
-        localStorage.setItem(AUTO_BACKUP_LAST_DATE_KEY, todayIso);
-        syncAutoBackupUI();
-        downloadFile(
-          JSON.stringify(buildBackupPayload(), null, 2),
-          `記帳自動備份_${todayIso}.json`,
-          'application/json'
-        );
-        showToast(`${actionToastMsg}（已自動備份今日檔）`);
-      } else {
-        showToast(actionToastMsg);
-      }
-    }
-
-    // ================= 2. Google 試算表雲端同步邏輯 =================
+    // ================= Google 試算表雲端同步邏輯 =================
     function syncCloudUI() {
       const urlInput = document.getElementById('gsheetUrlInput');
       const sw = document.getElementById('cloudSyncSwitch');
@@ -1649,7 +1617,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2200);
+      setTimeout(() => el.classList.remove('show'), 2000);
     }
 
     function getCurrencyMeta(code, fallbackSymbol = 'NT$') {
@@ -1727,6 +1695,26 @@
       }
     }
 
+    // ================= 左滑刪除與明細項目渲染 =================
+    let openedSwipeItem = null;
+
+    function closeOpenedSwipe(exceptEl = null) {
+      if (openedSwipeItem && openedSwipeItem !== exceptEl) {
+        openedSwipeItem.style.transform = 'translateX(0px)';
+        openedSwipeItem.dataset.swiped = 'false';
+        openedSwipeItem = null;
+      }
+    }
+
+    window.quickDeleteTx = function(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      saveStorage();
+      openedSwipeItem = null;
+      renderAll();
+      scheduleAutoCloudSync();
+      showToast('已刪除紀錄');
+    };
+
     function buildTxItemHtml(t) {
       const cat = getCategoryMeta(t.type, t.category, t.categoryName || '已移除分類');
       const curCode = t.currency || 'TWD';
@@ -1736,20 +1724,125 @@
       const isForeign = curCode !== 'TWD';
 
       return `
-        <div class="tx-item" onclick="openEditTx(${t.id})">
-          <div class="tx-left">
-            <div class="tx-cat-icon">${cat.icon}</div>
-            <div class="tx-info">
-              <div class="tx-title">${escapeHtml(cat.name)}</div>
-              ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
+        <div class="tx-swipe-wrap">
+          <button type="button" class="tx-delete-action" onclick="event.stopPropagation(); quickDeleteTx(${t.id})">刪除</button>
+          <div class="tx-item" data-id="${t.id}" data-swiped="false">
+            <div class="tx-left">
+              <div class="tx-cat-icon">${cat.icon}</div>
+              <div class="tx-info">
+                <div class="tx-title">${escapeHtml(cat.name)}</div>
+                ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
+              </div>
             </div>
-          </div>
-          <div class="tx-right">
-            <div class="tx-amount ${t.type}">${t.type === 'expense' ? '-' : '+'}${formatMoney(t.amount, symbol)}</div>
-            ${isForeign ? `<div class="tx-twd-sub">≈ NT$${twdVal.toLocaleString('zh-TW')}</div>` : ''}
+            <div class="tx-right">
+              <div class="tx-amount ${t.type}">${t.type === 'expense' ? '-' : '+'}${formatMoney(t.amount, symbol)}</div>
+              ${isForeign ? `<div class="tx-twd-sub">≈ NT$${twdVal.toLocaleString('zh-TW')}</div>` : ''}
+            </div>
           </div>
         </div>
       `;
+    }
+
+    // 統一綁定觸控與滑鼠左滑手勢（支援手機觸控與電腦測試）
+    function attachSwipeHandlers() {
+      const ACTION_WIDTH = 76;
+      document.querySelectorAll('.tx-item').forEach(item => {
+        let startX = 0;
+        let startY = 0;
+        let baseOffset = 0;
+        let currentOffset = 0;
+        let isDragging = false;
+        let isHorizontal = null;
+        let hasMoved = false;
+
+        const onStart = (clientX, clientY) => {
+          closeOpenedSwipe(item);
+          startX = clientX;
+          startY = clientY;
+          baseOffset = item.dataset.swiped === 'true' ? -ACTION_WIDTH : 0;
+          currentOffset = baseOffset;
+          isDragging = true;
+          isHorizontal = null;
+          hasMoved = false;
+          item.classList.add('swiping');
+        };
+
+        const onMove = (clientX, clientY) => {
+          if (!isDragging) return;
+          const dx = clientX - startX;
+          const dy = clientY - startY;
+
+          if (isHorizontal === null) {
+            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+              isHorizontal = Math.abs(dx) > Math.abs(dy);
+            }
+          }
+          if (!isHorizontal) return;
+
+          hasMoved = true;
+          let nextX = baseOffset + dx;
+          if (nextX > 0) nextX = 0;
+          if (nextX < -ACTION_WIDTH) nextX = -ACTION_WIDTH;
+          currentOffset = nextX;
+          item.style.transform = `translateX(${nextX}px)`;
+        };
+
+        const onEnd = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          item.classList.remove('swiping');
+
+          if (isHorizontal) {
+            if (currentOffset <= -ACTION_WIDTH * 0.45) {
+              item.style.transform = `translateX(-${ACTION_WIDTH}px)`;
+              item.dataset.swiped = 'true';
+              openedSwipeItem = item;
+            } else {
+              item.style.transform = 'translateX(0px)';
+              item.dataset.swiped = 'false';
+              if (openedSwipeItem === item) openedSwipeItem = null;
+            }
+          }
+        };
+
+        // 觸控事件
+        item.addEventListener('touchstart', e => {
+          const t = e.touches[0];
+          onStart(t.clientX, t.clientY);
+        }, { passive: true });
+
+        item.addEventListener('touchmove', e => {
+          const t = e.touches[0];
+          onMove(t.clientX, t.clientY);
+        }, { passive: true });
+
+        item.addEventListener('touchend', onEnd);
+        item.addEventListener('touchcancel', onEnd);
+
+        // 滑鼠拖曳支援（方便電腦測試）
+        item.addEventListener('mousedown', e => {
+          if (e.button !== 0) return;
+          onStart(e.clientX, e.clientY);
+          const mouseMove = ev => onMove(ev.clientX, ev.clientY);
+          const mouseUp = () => {
+            onEnd();
+            window.removeEventListener('mousemove', mouseMove);
+            window.removeEventListener('mouseup', mouseUp);
+          };
+          window.addEventListener('mousemove', mouseMove);
+          window.addEventListener('mouseup', mouseUp);
+        });
+
+        // 點擊開啟編輯（若處於展開狀態則先收合）
+        item.addEventListener('click', () => {
+          if (hasMoved) return;
+          if (item.dataset.swiped === 'true') {
+            closeOpenedSwipe();
+            return;
+          }
+          openEditTx(Number(item.dataset.id));
+        });
+      });
     }
 
     function renderAll() {
@@ -1853,6 +1946,8 @@
           }).join('');
         }
       }
+
+      attachSwipeHandlers();
 
       if (document.getElementById('page-chart').classList.contains('active')) {
         renderChart();
@@ -2178,7 +2273,7 @@
         document.getElementById('drawerOverlay').classList.remove('open');
         renderAll();
         scheduleAutoCloudSync();
-        checkAndTriggerDailyAutoBackup('已刪除紀錄');
+        showToast('已刪除紀錄');
       }
     });
 
@@ -2247,7 +2342,7 @@
         document.getElementById('drawerOverlay').classList.remove('open');
         renderAll();
         scheduleAutoCloudSync();
-        checkAndTriggerDailyAutoBackup(statusMsg);
+        showToast(statusMsg);
         return;
       } else if (operators.includes(key)) {
         const lastChar = exprStr.slice(-1);
@@ -2548,7 +2643,7 @@
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
-      if (confirm('確定要清除目前瀏覽器內的所有記帳資料嗎？（不會刪除已同步至 Google 試算表的備份）')) {
+      if (confirm('確定要清除目前瀏覽器內的所有記帳資料嗎？\n（不會刪除已同步至 Google 試算表的備份）')) {
         transactions = [];
         saveStorage();
         renderAll();
