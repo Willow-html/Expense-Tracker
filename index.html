@@ -1004,7 +1004,43 @@
     .cat-chip div { font-size: calc(16px * var(--font-scale)); margin-bottom: 1px; }
     .cat-chip span { font-size: calc(11px * var(--font-scale)); font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .meta-row { display: grid; grid-template-columns: 130px 1fr; gap: 8px; }
+    .meta-row { display: grid; grid-template-columns: 136px 1fr; gap: 8px; }
+
+    .date-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 10px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .date-display-text {
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 500;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+    .date-cal-icon {
+      color: var(--text-primary);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+    .date-native-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
 
     .meta-input {
       background: var(--bg-card);
@@ -1660,7 +1696,18 @@
         <div class="cat-grid" id="categoryGrid"></div>
 
         <div class="meta-row">
-          <input type="date" id="txDate" class="meta-input" />
+          <div class="date-field-wrap" id="dateFieldWrap">
+            <span class="date-display-text" id="txDateDisplay">2026/12/13</span>
+            <span class="date-cal-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2.5"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </span>
+            <input type="date" id="txDate" class="date-native-overlay" aria-label="選擇日期" />
+          </div>
           <input type="text" id="txNote" class="meta-input" placeholder="輸入備註（選填）" autocomplete="off" />
         </div>
 
@@ -2972,7 +3019,19 @@
       selectedCatId = id;
       renderCategoryGrid();
     };
-
+	
+	function syncDateDisplay() {
+      const val = document.getElementById('txDate').value;
+      document.getElementById('txDateDisplay').textContent = val ? val.replace(/-/g, '/') : '';
+    }
+    document.getElementById('txDate').addEventListener('change', syncDateDisplay);
+    document.getElementById('dateFieldWrap').addEventListener('click', () => {
+      const input = document.getElementById('txDate');
+      if (typeof input.showPicker === 'function') {
+        try { input.showPicker(); } catch {}
+      }
+    });
+	
     function openDrawer(tx = null) {
       renderCurrencySelect();
       if (tx) {
@@ -2996,6 +3055,7 @@
         document.getElementById('txNote').value = '';
         document.getElementById('btnDeleteTx').style.display = 'none';
       }
+	  syncDateDisplay();
 
       document.getElementById('currencySelect').value = selectedCurrency;
       document.querySelectorAll('[data-type]').forEach(b => {
