@@ -57,7 +57,7 @@
       --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
 
-    /* 四段字體大小倍率（小 = 預設 1.08） */
+    /* 四段字體大小倍率（小 = 預設 1.0） */
     html[data-font-size="sm"] { --font-scale: 1.08; }
     html[data-font-size="md"] { --font-scale: 1.16; }
     html[data-font-size="lg"] { --font-scale: 1.25; }
@@ -605,6 +605,18 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .reminder-select {
+      background: var(--bg-card-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: calc(12px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .secondary-btn {
       background: var(--bg-card-secondary);
       color: var(--text-primary);
@@ -956,7 +968,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      max-height: 126px;
+      max-height: 120px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -987,6 +999,44 @@
       width: 100%;
     }
 
+    /* 同分類歷史備註快速標籤列 */
+    .note-suggest-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 1px 0;
+      scrollbar-width: none;
+    }
+    .note-suggest-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .note-suggest-bar.show {
+      display: flex;
+    }
+    .note-chip {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: calc(11.5px * var(--font-scale));
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+    .note-chip:active,
+    .note-chip.active {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background: var(--bg-card-secondary);
+    }
+
     /* 四則運算計算機鍵盤 */
     .keypad {
       display: grid;
@@ -998,7 +1048,7 @@
       background: var(--key-bg);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      height: 40px;
+      height: 39px;
       font-size: 17px;
       font-weight: 700;
       color: var(--text-primary);
@@ -1280,6 +1330,39 @@
           </div>
         </div>
 
+        <!-- 定期手動備份提醒卡片 -->
+        <div class="cloud-card">
+          <div class="pref-row">
+            <div class="action-left">
+              <div class="action-badge" style="color:var(--accent);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+              </div>
+              <div class="action-text">
+                <strong>建議手動備份提醒</strong>
+                <span id="backupReminderDesc">目前已關閉定期提醒</span>
+              </div>
+            </div>
+            <select id="backupReminderSelect" class="reminder-select" aria-label="選擇備份提醒週期">
+              <option value="0">0 個月（不提醒）</option>
+              <option value="1">每 1 個月</option>
+              <option value="2">每 2 個月</option>
+              <option value="3">每 3 個月</option>
+              <option value="4">每 4 個月</option>
+              <option value="5">每 5 個月</option>
+              <option value="6">每 6 個月</option>
+              <option value="7">每 7 個月</option>
+              <option value="8">每 8 個月</option>
+              <option value="9">每 9 個月</option>
+              <option value="10">每 10 個月</option>
+              <option value="11">每 11 個月</option>
+              <option value="12">每 12 個月</option>
+            </select>
+          </div>
+        </div>
+
         <!-- 外觀與字體大小設定卡片（位於多幣別設定上方） -->
         <div class="cloud-card">
           <div class="pref-row">
@@ -1329,7 +1412,7 @@
             </div>
             <div class="action-text">
               <strong>多幣別與預設匯率設定</strong>
-              <span>自訂日圓、美金等幣別符號與匯率</span>
+              <span>自訂日圓、美金、韓元等幣別符號與匯率</span>
             </div>
           </div>
           <span style="color:var(--text-secondary);font-weight:700;">&gt;</span>
@@ -1421,7 +1504,7 @@
         <div class="action-card" style="cursor:default;">
           <div class="action-text">
             <strong style="color:var(--expense);">重置所有資料</strong>
-            <span>清除瀏覽器內的所有記帳紀錄</span>
+            <span>清除目前瀏覽器內的所有記帳紀錄</span>
           </div>
           <button class="danger-btn" id="btnClearAll">清除資料</button>
         </div>
@@ -1456,6 +1539,32 @@
         <span>設定備份</span>
       </button>
     </nav>
+
+    <!-- 建議手動備份提醒彈窗 -->
+    <div class="overlay center-modal" id="backupReminderOverlay" style="z-index: 70;">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="action-badge" style="color:var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </div>
+          <div>
+            <strong style="display:block;font-size:calc(16px * var(--font-scale));">建議手動備份提醒</strong>
+            <span id="backupReminderModalSub" style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">已達設定的定期備份週期</span>
+          </div>
+        </div>
+        <p style="font-size:calc(13px * var(--font-scale));color:var(--text-secondary);line-height:1.5;">
+          為避免瀏覽器快取清除導致記帳資料遺失，建議定期將完整資料匯出為 <strong>.JSON</strong> 或 <strong>.CSV</strong> 檔案保存至本機或雲端硬碟。
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="primary-btn" id="btnReminderExportJson" style="width:100%;padding:11px;">立即匯出完整備份 (.JSON)</button>
+          <button type="button" class="secondary-btn" id="btnReminderExportCsv" style="width:100%;padding:10px;">匯出 Excel 表格 (.CSV)</button>
+          <button type="button" class="secondary-btn" id="btnReminderDismiss" style="width:100%;padding:9px;color:var(--text-secondary);">我知道了（本月不再提醒）</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 年份與月份快速選擇彈窗 -->
     <div class="overlay center-modal" id="monthJumpOverlay" style="z-index: 55;">
@@ -1530,8 +1639,11 @@
 
         <div class="meta-row">
           <input type="date" id="txDate" class="meta-input" />
-          <input type="text" id="txNote" class="meta-input" placeholder="輸入備註（選填）" />
+          <input type="text" id="txNote" class="meta-input" placeholder="輸入備註（選填）" autocomplete="off" />
         </div>
+
+        <!-- 同分類歷史備註快速選取列 -->
+        <div class="note-suggest-bar" id="noteSuggestBar"></div>
 
         <div class="keypad" id="keypad">
           <button class="key-btn key-op" data-key="C">C</button>
@@ -1626,6 +1738,10 @@
     const FONT_SIZE_KEY = 'mobile_expense_fontsize_v1';
     const PRIVACY_KEY = 'mobile_expense_privacy_v1';
 
+    // 定期手動備份提醒設定
+    const BACKUP_REMINDER_MONTHS_KEY = 'mobile_expense_backup_reminder_months_v1';
+    const BACKUP_REMINDER_LAST_YM_KEY = 'mobile_expense_backup_reminder_last_ym_v1';
+
     // Google 試算表同步設定
     const GSHEET_URL_KEY = 'mobile_expense_gsheet_url_v1';
     const GSHEET_AUTO_KEY = 'mobile_expense_gsheet_auto_v1';
@@ -1666,6 +1782,12 @@
     let currencies = JSON.parse(localStorage.getItem(CURRENCY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CURRENCIES));
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let hideSummary = localStorage.getItem(PRIVACY_KEY) === 'true';
+
+    let backupReminderMonths = parseInt(localStorage.getItem(BACKUP_REMINDER_MONTHS_KEY) || '0', 10);
+    if (isNaN(backupReminderMonths) || backupReminderMonths < 0 || backupReminderMonths > 12) {
+      backupReminderMonths = 0;
+    }
+    let backupReminderLastYm = localStorage.getItem(BACKUP_REMINDER_LAST_YM_KEY) || '';
 
     let gsheetUrl = localStorage.getItem(GSHEET_URL_KEY) || '';
     let gsheetAuto = localStorage.getItem(GSHEET_AUTO_KEY) === 'true';
@@ -1718,6 +1840,85 @@
         currencies
       };
     }
+
+    // ================= 定期手動備份提醒邏輯 =================
+    function getMonthDiff(ymFrom, ymTo) {
+      const [y1, m1] = ymFrom.split('-').map(Number);
+      const [y2, m2] = ymTo.split('-').map(Number);
+      return (y2 - y1) * 12 + (m2 - m1);
+    }
+
+    function syncBackupReminderUI() {
+      const sel = document.getElementById('backupReminderSelect');
+      const desc = document.getElementById('backupReminderDesc');
+      sel.value = String(backupReminderMonths);
+      if (backupReminderMonths === 0) {
+        desc.textContent = '目前已關閉定期提醒';
+      } else {
+        desc.textContent = `每 ${backupReminderMonths} 個月的 1 號提醒一次（當月僅一次）`;
+      }
+    }
+    syncBackupReminderUI();
+
+    document.getElementById('backupReminderSelect').addEventListener('change', (e) => {
+      backupReminderMonths = parseInt(e.target.value, 10) || 0;
+      localStorage.setItem(BACKUP_REMINDER_MONTHS_KEY, String(backupReminderMonths));
+      syncBackupReminderUI();
+      if (backupReminderMonths === 0) {
+        showToast('已關閉定期手動備份提醒');
+      } else {
+        showToast(`已設定每 ${backupReminderMonths} 個月 1 號提醒備份`);
+      }
+    });
+
+    function markBackupRemindedThisMonth() {
+      const now = new Date();
+      const currentYm = getMonthKey(now);
+      backupReminderLastYm = currentYm;
+      localStorage.setItem(BACKUP_REMINDER_LAST_YM_KEY, currentYm);
+    }
+
+    function checkAndTriggerBackupReminder() {
+      if (backupReminderMonths <= 0) return;
+      const now = new Date();
+      // 僅在每月第 1 天觸發
+      if (now.getDate() !== 1) return;
+
+      const currentYm = getMonthKey(now);
+      // 當月已經跳出過則不再提醒
+      if (backupReminderLastYm === currentYm) return;
+
+      // 若之前已提醒過，檢查是否已間隔達設定的月數
+      if (backupReminderLastYm) {
+        const diff = getMonthDiff(backupReminderLastYm, currentYm);
+        if (diff < backupReminderMonths) return;
+      }
+
+      // 標記當月已提醒，確保本月不會重複彈出
+      markBackupRemindedThisMonth();
+
+      document.getElementById('backupReminderModalSub').textContent =
+        `${now.getFullYear()}年${now.getMonth() + 1}月1日 · 每 ${backupReminderMonths} 個月定期提醒`;
+      document.getElementById('backupReminderOverlay').classList.add('open');
+    }
+
+    function closeBackupReminderModal() {
+      document.getElementById('backupReminderOverlay').classList.remove('open');
+    }
+
+    document.getElementById('btnReminderDismiss').addEventListener('click', closeBackupReminderModal);
+    document.getElementById('backupReminderOverlay').addEventListener('click', closeBackupReminderModal);
+
+    document.getElementById('btnReminderExportJson').addEventListener('click', () => {
+      closeBackupReminderModal();
+      downloadFile(JSON.stringify(buildBackupPayload(), null, 2), `記帳備份_${getTodayIso()}.json`, 'application/json');
+      showToast('已匯出 JSON 備份');
+    });
+
+    document.getElementById('btnReminderExportCsv').addEventListener('click', () => {
+      closeBackupReminderModal();
+      exportTransactionsCsv();
+    });
 
     // ================= Google 試算表雲端同步邏輯 =================
     function syncCloudUI() {
@@ -2668,6 +2869,60 @@
       updateAmountDisplay();
     });
 
+    // ================= 同分類歷史備註快速選取列 =================
+    function renderNoteSuggestions() {
+      const bar = document.getElementById('noteSuggestBar');
+      const noteInput = document.getElementById('txNote');
+      const typed = noteInput.value.trim().toLowerCase();
+
+      // 統計同收支類型、同分類的歷史備註（兼顧頻率與最近使用順序）
+      const statsMap = new Map();
+      const sortedTx = [...transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      sortedTx.forEach((t, idx) => {
+        if (t.type !== currentType || t.category !== selectedCatId) return;
+        const cleanNote = (t.note || '').trim();
+        if (!cleanNote) return;
+
+        if (!statsMap.has(cleanNote)) {
+          statsMap.set(cleanNote, { note: cleanNote, count: 0, latestRank: idx });
+        }
+        statsMap.get(cleanNote).count += 1;
+      });
+
+      let suggestions = Array.from(statsMap.values())
+        .sort((a, b) => b.count - a.count || a.latestRank - b.latestRank)
+        .map(item => item.note);
+
+      if (typed) {
+        suggestions = suggestions.filter(n => n.toLowerCase().includes(typed) && n.toLowerCase() !== typed);
+      }
+
+      suggestions = suggestions.slice(0, 12);
+
+      if (suggestions.length === 0) {
+        bar.classList.remove('show');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.innerHTML = suggestions.map(note => {
+        const isCurrent = noteInput.value.trim() === note;
+        return `<button type="button" class="note-chip ${isCurrent ? 'active' : ''}" data-note="${escapeHtml(note)}">${escapeHtml(note)}</button>`;
+      }).join('');
+
+      bar.querySelectorAll('.note-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          noteInput.value = chip.getAttribute('data-note');
+          renderNoteSuggestions();
+        });
+      });
+
+      bar.classList.add('show');
+    }
+
+    document.getElementById('txNote').addEventListener('input', renderNoteSuggestions);
+
     function renderCategoryGrid() {
       const list = categories[currentType] || [];
       if (!list.some(c => c.id === selectedCatId)) {
@@ -2687,6 +2942,8 @@
           <span>管理分類</span>
         </button>
       `;
+
+      renderNoteSuggestions();
     }
 
     window.selectCategory = function(id) {
@@ -2813,6 +3070,7 @@
         document.getElementById('txNote').value = '';
         document.getElementById('btnDeleteTx').style.display = 'none';
         updateAmountDisplay();
+        renderNoteSuggestions();
         if (navigator.vibrate) navigator.vibrate(25);
         showToast(wasEditing ? '已更新，請繼續輸入下一筆' : '已記錄，請繼續輸入下一筆');
       } else {
@@ -3102,7 +3360,7 @@
     });
 
     // ================= 本機手動備份與匯出 =================
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
+    function exportTransactionsCsv() {
       if (transactions.length === 0) return showToast('目前沒有資料可匯出');
       const header = ['日期', '收支類型', '分類', '原幣別', '原幣金額', '匯率', '折合台幣(TWD)', '備註'];
       const rows = transactions.map(t => {
@@ -3124,7 +3382,9 @@
       const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
       downloadFile(csvContent, `記帳明細_${getMonthKey(viewDate)}.csv`, 'text/csv;charset=utf-8;');
       showToast('已匯出 CSV 檔案');
-    });
+    }
+
+    document.getElementById('btnExportCsv').addEventListener('click', exportTransactionsCsv);
 
     document.getElementById('btnExportJson').addEventListener('click', () => {
       downloadFile(JSON.stringify(buildBackupPayload(), null, 2), `記帳備份_${getTodayIso()}.json`, 'application/json');
@@ -3191,6 +3451,7 @@
     });
 
     renderAll();
+    checkAndTriggerBackupReminder();
   </script>
 </body>
 </html>
