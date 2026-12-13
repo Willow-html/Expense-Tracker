@@ -411,24 +411,107 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .chart-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chart-hint-badge {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-card-secondary);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+    }
+
     .chart-wrap {
       position: relative;
       width: 210px;
       height: 210px;
-      margin: 10px auto 18px;
+      margin: 12px auto 18px;
       display: grid;
       place-items: center;
+    }
+    .chart-wrap canvas {
+      cursor: pointer;
     }
 
     .chart-center { position: absolute; text-align: center; pointer-events: none; }
     .chart-center span { display: block; font-size: 11px; color: var(--text-secondary); }
     .chart-center strong { font-size: 18px; font-weight: 800; }
 
-    .cat-bar-item { margin-bottom: 12px; }
+    .cat-bar-item {
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .cat-bar-item:hover,
+    .cat-bar-item:active {
+      background-color: var(--bg-card-secondary);
+    }
     .cat-bar-item:last-child { margin-bottom: 0; }
-    .cat-bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .cat-bar-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .cat-bar-right { display: flex; align-items: center; gap: 6px; }
+    .cat-bar-arrow { font-size: 12px; color: var(--text-muted); font-weight: 700; }
     .progress-track { height: 7px; background: var(--bg-card-secondary); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; border-radius: 999px; }
+
+    /* 分類明細彈出抽屜內部清單 */
+    .cat-detail-list {
+      max-height: 55dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+    .cat-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      gap: 10px;
+    }
+    .cat-detail-row:last-child {
+      border-bottom: none;
+    }
+    .cat-detail-row:active {
+      background-color: var(--bg-card-secondary);
+    }
+    .cat-detail-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .cat-detail-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+    .cat-detail-note {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cat-detail-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
 
     /* 設定與備份功能列 */
     .cloud-card {
@@ -924,17 +1007,17 @@
       white-space: nowrap;
     }
 
-    /* Toast 提示與復原按鈕 */
+    /* Toast 提示與復原按鈕（螢幕下方、字體為原 1.15 倍） */
     .toast {
       position: absolute;
-      top: 64px;
+      bottom: calc(env(safe-area-inset-bottom, 10px) + 74px);
       left: 50%;
       transform: translateX(-50%);
       background: var(--text-primary);
       color: var(--bg-app);
-      padding: 8px 16px;
+      padding: 9px 18px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
@@ -943,7 +1026,7 @@
       white-space: nowrap;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       box-shadow: var(--shadow-lg);
     }
     .toast.show {
@@ -955,8 +1038,8 @@
       color: #FFFFFF;
       border: none;
       border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12px;
+      padding: 4px 12px;
+      font-size: 13.8px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1061,7 +1144,10 @@
       <!-- 分頁 2：消費分析 -->
       <section id="page-chart" class="tab-page">
         <div class="card-box">
-          <div style="font-weight:700;font-size:15px;">支出分類佔比 (折合台幣)</div>
+          <div class="chart-head-row">
+            <div style="font-weight:700;font-size:15px;">支出分類佔比 (折合台幣)</div>
+            <span class="chart-hint-badge">點擊類別看明細</span>
+          </div>
           <div class="chart-wrap">
             <canvas id="donutCanvas" width="420" height="420" style="width:210px;height:210px;"></canvas>
             <div class="chart-center">
@@ -1250,6 +1336,24 @@
           <button type="button" class="primary-btn" id="jumpTodayBtn" style="flex:1;">回到本月</button>
           <button type="button" class="icon-btn" id="closeMonthJumpBtn" style="border-radius:12px;width:auto;padding:0 14px;font-size:13px;font-weight:700;">關閉</button>
         </div>
+      </div>
+    </div>
+
+    <!-- 消費分析：單一類別當月明細抽屜 -->
+    <div class="overlay" id="catDetailOverlay" style="z-index: 48;">
+      <div class="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="catDetailDot" class="color-dot" style="width:12px;height:12px;"></span>
+            <strong id="catDetailTitle" style="font-size:16px;">🍱 飲食明細</strong>
+          </div>
+          <button class="icon-btn" id="closeCatDetailBtn" aria-label="關閉">✕</button>
+        </div>
+        <div class="cat-detail-summary">
+          <span id="catDetailCount" style="color:var(--text-secondary);">共 0 筆消費</span>
+          <span id="catDetailTotal" style="color:var(--expense);">NT$0</span>
+        </div>
+        <div class="cat-detail-list" id="catDetailList"></div>
       </div>
     </div>
 
@@ -1445,6 +1549,11 @@
     let manageType = 'expense';
     let pickedEmoji = EMOJI_PRESETS[0];
     let pickedColor = COLOR_PRESETS[0];
+
+    // 消費分析圖表切片角度快取與目前檢視的分類明細 ID
+    let chartSlices = [];
+    let activeDetailCatId = null;
+    let activeDetailFallbackName = '';
 
     function saveCategories() {
       localStorage.setItem(CATEGORY_KEY, JSON.stringify(categories));
@@ -1810,7 +1919,7 @@
     // 統一綁定觸控與滑鼠左滑手勢（加入嚴格方向鎖定與防誤觸門檻）
     function attachSwipeHandlers() {
       const ACTION_WIDTH = 76;
-      const DIRECTION_LOCK_PX = 14; // 手指移動超過 14px 才開始判定滑動方向
+      const DIRECTION_LOCK_PX = 25; // 手指移動超過 25px 才開始判定滑動方向
 
       document.querySelectorAll('.tx-item').forEach(item => {
         let startX = 0;
@@ -1843,8 +1952,8 @@
             if (Math.abs(dx) < DIRECTION_LOCK_PX && Math.abs(dy) < DIRECTION_LOCK_PX) {
               return; // 忽略微小手震
             }
-            // 必須水平位移明顯大於垂直位移（1.8倍以上），才認定為左右滑動
-            if (Math.abs(dx) > Math.abs(dy) * 1.8) {
+            // 必須水平位移明顯大於垂直位移（ 2 倍以上），才認定為左右滑動
+            if (Math.abs(dx) > Math.abs(dy) * 2) {
               swipeAxis = 'horizontal';
             } else {
               swipeAxis = 'vertical';
@@ -2031,6 +2140,9 @@
       if (document.getElementById('page-chart').classList.contains('active')) {
         renderChart();
       }
+      if (document.getElementById('catDetailOverlay').classList.contains('open') && activeDetailCatId) {
+        renderCategoryDetailModal(activeDetailCatId, activeDetailFallbackName);
+      }
     }
 
     // 右上角放大鏡搜尋控制
@@ -2087,7 +2199,69 @@
       renderAll();
     });
 
-    // 繪製消費分析環形圖
+    // ================= 消費分析環形圖與類別明細彈窗 =================
+    function renderCategoryDetailModal(catId, fallbackName = '') {
+      activeDetailCatId = catId;
+      activeDetailFallbackName = fallbackName;
+
+      const monthPrefix = getMonthKey(viewDate);
+      const y = viewDate.getFullYear();
+      const m = viewDate.getMonth() + 1;
+      const catMeta = getCategoryMeta('expense', catId, fallbackName || '已移除分類');
+
+      const items = transactions
+        .filter(t => t.date.startsWith(monthPrefix) && t.type === 'expense' && t.category === catId)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      const totalTwd = items.reduce((sum, t) => sum + getTxTwdAmount(t), 0);
+
+      document.getElementById('catDetailDot').style.background = catMeta.color;
+      document.getElementById('catDetailTitle').textContent = `${catMeta.icon} ${catMeta.name} (${y}年${m}月)`;
+      document.getElementById('catDetailCount').textContent = `共 ${items.length} 筆消費`;
+      document.getElementById('catDetailTotal').textContent = formatMoney(totalTwd, 'NT$');
+
+      const listEl = document.getElementById('catDetailList');
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:28px 16px;">此類別本月已無消費紀錄</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(t => {
+        const curCode = t.currency || 'TWD';
+        const curMeta = getCurrencyMeta(curCode, t.currencySymbol || 'NT$');
+        const symbol = t.currencySymbol || curMeta.symbol;
+        const twdVal = getTxTwdAmount(t);
+        const isForeign = curCode !== 'TWD';
+
+        return `
+          <div class="cat-detail-row" onclick="openEditTx(${t.id})">
+            <div class="cat-detail-left">
+              <div class="cat-detail-date">${t.date}</div>
+              <div class="cat-detail-note">${t.note ? escapeHtml(t.note) : '<span style="color:var(--text-muted);font-weight:400;">（無備註）</span>'}</div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount expense">-${formatMoney(t.amount, symbol)}</div>
+              ${isForeign ? `<div class="tx-twd-sub">≈ NT$${twdVal.toLocaleString('zh-TW')}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openCategoryDetailModal = function(catId, fallbackName = '') {
+      renderCategoryDetailModal(catId, fallbackName);
+      document.getElementById('catDetailOverlay').classList.add('open');
+    };
+
+    document.getElementById('closeCatDetailBtn').addEventListener('click', () => {
+      document.getElementById('catDetailOverlay').classList.remove('open');
+      activeDetailCatId = null;
+    });
+    document.getElementById('catDetailOverlay').addEventListener('click', () => {
+      document.getElementById('catDetailOverlay').classList.remove('open');
+      activeDetailCatId = null;
+    });
+
     function renderChart() {
       const monthPrefix = getMonthKey(viewDate);
       const expenses = transactions.filter(t => t.date.startsWith(monthPrefix) && t.type === 'expense');
@@ -2099,12 +2273,13 @@
         const key = t.category;
         if (!map[key]) {
           const meta = getCategoryMeta('expense', key, t.categoryName || '已移除分類');
-          map[key] = { ...meta, val: 0 };
+          map[key] = { id: key, ...meta, val: 0 };
         }
         map[key].val += getTxTwdAmount(t);
       });
 
       const sorted = Object.values(map).sort((a, b) => b.val - a.val);
+      chartSlices = [];
 
       const canvas = document.getElementById('donutCanvas');
       const ctx = canvas.getContext('2d');
@@ -2127,21 +2302,35 @@
       let startAngle = -Math.PI / 2;
       sorted.forEach(item => {
         const slice = (item.val / totalTwd) * Math.PI * 2;
+        const endAngle = startAngle + slice;
         ctx.beginPath();
-        ctx.arc(cx, cy, radius, startAngle, startAngle + slice);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
         ctx.strokeStyle = item.color;
         ctx.lineWidth = lineWidth;
         ctx.stroke();
-        startAngle += slice;
+
+        // 紀錄每個色塊的角度範圍供點擊偵測
+        chartSlices.push({
+          id: item.id,
+          name: item.name,
+          startAngle,
+          endAngle
+        });
+        startAngle = endAngle;
       });
 
       document.getElementById('categoryBreakdown').innerHTML = sorted.map(item => {
         const pct = ((item.val / totalTwd) * 100).toFixed(1);
+        const safeId = escapeHtml(item.id);
+        const safeName = escapeHtml(item.name);
         return `
-          <div class="cat-bar-item">
+          <div class="cat-bar-item" data-cat-id="${safeId}" data-cat-name="${safeName}">
             <div class="cat-bar-head">
-              <span>${item.icon} ${escapeHtml(item.name)} (${pct}%)</span>
-              <span>${formatMoney(item.val, 'NT$')}</span>
+              <span>${item.icon} ${safeName} (${pct}%)</span>
+              <div class="cat-bar-right">
+                <span>${formatMoney(item.val, 'NT$')}</span>
+                <span class="cat-bar-arrow">&gt;</span>
+              </div>
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${pct}%;background:${item.color};"></div>
@@ -2149,7 +2338,37 @@
           </div>
         `;
       }).join('');
+
+      document.querySelectorAll('#categoryBreakdown .cat-bar-item').forEach(row => {
+        row.addEventListener('click', () => {
+          openCategoryDetailModal(row.dataset.catId, row.dataset.catName);
+        });
+      });
     }
+
+    // 點擊環形圖色塊開啟對應類別明細
+    document.getElementById('donutCanvas').addEventListener('click', (e) => {
+      if (chartSlices.length === 0) return;
+      const canvas = e.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      // 轉換為 420x420 畫布座標（中心 210, 210）
+      const x = (e.clientX - rect.left) * (420 / rect.width) - 210;
+      const y = (e.clientY - rect.top) * (420 / rect.height) - 210;
+      const dist = Math.hypot(x, y);
+
+      // 環形半徑 155、線寬 42（內緣 134 ～ 外緣 176，放寬容許度方便手指點擊）
+      if (dist < 115 || dist > 195) return;
+
+      let angle = Math.atan2(y, x); // -PI ~ PI
+      if (angle < -Math.PI / 2) {
+        angle += Math.PI * 2; // 對齊從 -PI/2（12點鐘方向）開始累計的角度區間
+      }
+
+      const hit = chartSlices.find(s => angle >= s.startAngle && angle <= s.endAngle);
+      if (hit) {
+        openCategoryDetailModal(hit.id, hit.name);
+      }
+    });
 
     // 分頁切換
     document.querySelectorAll('.nav-tab').forEach(btn => {
