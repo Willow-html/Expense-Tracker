@@ -6,7 +6,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#F4F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>極簡記帳本</title>
+  <title>極簡手機記帳本</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <style>
@@ -31,6 +31,7 @@
       --key-active: #E2E8F0;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
       --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --font-scale: 1;
     }
 
     [data-theme="dark"] {
@@ -55,6 +56,12 @@
       --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
       --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
+
+    /* 四段字體大小倍率（小 = 預設 1.0） */
+    html[data-font-size="sm"] { --font-scale: 1; }
+    html[data-font-size="md"] { --font-scale: 1.08; }
+    html[data-font-size="lg"] { --font-scale: 1.16; }
+    html[data-font-size="xl"] { --font-scale: 1.25; }
 
     * {
       box-sizing: border-box;
@@ -101,7 +108,7 @@
       align-items: center;
       gap: 8px;
       font-weight: 700;
-      font-size: 17px;
+      font-size: calc(17px * var(--font-scale));
     }
 
     .brand-icon {
@@ -145,7 +152,7 @@
       border: 1px solid var(--border-color);
       padding: 4px 7px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 600;
     }
 
@@ -155,7 +162,7 @@
       color: var(--text-secondary);
       cursor: pointer;
       padding: 2px 4px;
-      font-size: 14px;
+      font-size: calc(14px * var(--font-scale));
       font-weight: 700;
     }
 
@@ -163,7 +170,7 @@
       background: none;
       border: none;
       color: var(--text-primary);
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
       padding: 2px 3px;
@@ -210,7 +217,7 @@
       border: none;
       background: none;
       color: var(--text-primary);
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       padding: 8px 0;
       outline: none;
       min-width: 0;
@@ -236,7 +243,7 @@
       background: none;
       border: none;
       color: var(--text-secondary);
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
       padding: 4px 2px;
@@ -271,7 +278,7 @@
       margin-bottom: 4px;
     }
 
-    .hero-label { font-size: 12px; color: #94A3B8; }
+    .hero-label { font-size: calc(12px * var(--font-scale)); color: #94A3B8; }
 
     .privacy-btn {
       background: transparent;
@@ -287,7 +294,7 @@
     }
     .privacy-btn:active { opacity: 0.65; }
 
-    .hero-balance { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 14px; }
+    .hero-balance { font-size: calc(30px * var(--font-scale)); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 14px; }
 
     .hero-stats {
       display: grid;
@@ -297,14 +304,14 @@
       border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .stat-item span { display: block; font-size: 11px; color: #94A3B8; margin-bottom: 2px; }
-    .stat-item strong { font-size: 16px; font-weight: 700; }
+    .stat-item span { display: block; font-size: calc(11px * var(--font-scale)); color: #94A3B8; margin-bottom: 2px; }
+    .stat-item strong { font-size: calc(16px * var(--font-scale)); font-weight: 700; }
 
     .search-banner {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 600;
       color: var(--text-secondary);
       background: var(--bg-card-secondary);
@@ -316,7 +323,7 @@
 
     /* 列表與左滑刪除區塊 */
     .section-title {
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       color: var(--text-secondary);
       margin: 12px 4px 8px;
@@ -352,7 +359,7 @@
       background-color: var(--expense);
       color: #FFFFFF;
       border: none;
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -386,22 +393,22 @@
       border-radius: 12px;
       display: grid;
       place-items: center;
-      font-size: 18px;
+      font-size: calc(18px * var(--font-scale));
       flex-shrink: 0;
       background: var(--bg-card-secondary);
     }
 
     .tx-info { min-width: 0; }
-    .tx-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-note { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-title { font-size: calc(14px * var(--font-scale)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-note { font-size: calc(12px * var(--font-scale)); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .tx-right { text-align: right; flex-shrink: 0; margin-left: 8px; }
-    .tx-amount { font-size: 15px; font-weight: 700; }
+    .tx-amount { font-size: calc(15px * var(--font-scale)); font-weight: 700; }
     .tx-amount.expense { color: var(--expense); }
     .tx-amount.income { color: var(--income); }
-    .tx-twd-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .tx-twd-sub { font-size: calc(11px * var(--font-scale)); color: var(--text-secondary); margin-top: 2px; }
 
-    .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); font-size: calc(14px * var(--font-scale)); line-height: 1.6; }
 
     /* 消費分析圖表 */
     .card-box {
@@ -427,7 +434,7 @@
       background: none;
       padding: 8px 0;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       color: var(--text-secondary);
       cursor: pointer;
@@ -458,8 +465,8 @@
     }
 
     .chart-center { position: absolute; text-align: center; pointer-events: none; }
-    .chart-center span { display: block; font-size: 11px; color: var(--text-secondary); }
-    .chart-center strong { font-size: 18px; font-weight: 800; }
+    .chart-center span { display: block; font-size: calc(11px * var(--font-scale)); color: var(--text-secondary); }
+    .chart-center strong { font-size: calc(18px * var(--font-scale)); font-weight: 800; }
 
     .cat-bar-item {
       margin-bottom: 6px;
@@ -473,9 +480,9 @@
       background-color: var(--bg-card-secondary);
     }
     .cat-bar-item:last-child { margin-bottom: 0; }
-    .cat-bar-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .cat-bar-head { display: flex; justify-content: space-between; align-items: center; font-size: calc(13px * var(--font-scale)); font-weight: 600; margin-bottom: 6px; }
     .cat-bar-right { display: flex; align-items: center; gap: 6px; }
-    .cat-bar-arrow { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .cat-bar-arrow { font-size: calc(12px * var(--font-scale)); color: var(--text-muted); font-weight: 700; }
     .progress-track { height: 7px; background: var(--bg-card-secondary); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; border-radius: 999px; }
 
@@ -508,13 +515,13 @@
       flex: 1;
     }
     .cat-detail-date {
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 700;
       color: var(--text-secondary);
       margin-bottom: 2px;
     }
     .cat-detail-note {
-      font-size: 14px;
+      font-size: calc(14px * var(--font-scale));
       font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
@@ -529,7 +536,7 @@
       border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 10px 14px;
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
     }
 
@@ -559,13 +566,52 @@
       gap: 8px;
     }
 
+    /* 外觀與字體大小設定卡片 */
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pref-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 2px 0;
+    }
+    .seg-group {
+      display: flex;
+      background: var(--bg-card-secondary);
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      border: none;
+      background: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: var(--shadow-sm);
+    }
+
     .secondary-btn {
       background: var(--bg-card-secondary);
       color: var(--text-primary);
       border: 1px solid var(--border-color);
       border-radius: 11px;
       padding: 9px 10px;
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -606,8 +652,8 @@
     }
 
     .action-text { min-width: 0; }
-    .action-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
-    .action-text span { display: block; font-size: 12px; color: var(--text-secondary); line-height: 1.35; }
+    .action-text strong { display: block; font-size: calc(14px * var(--font-scale)); margin-bottom: 2px; }
+    .action-text span { display: block; font-size: calc(12px * var(--font-scale)); color: var(--text-secondary); line-height: 1.35; }
 
     /* Switch 開關元件 */
     .switch-toggle {
@@ -647,7 +693,7 @@
       border: none;
       padding: 8px 14px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
@@ -673,7 +719,7 @@
       background: none;
       border: none;
       color: var(--text-secondary);
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 600;
       display: flex;
       flex-direction: column;
@@ -695,7 +741,7 @@
       border: none;
       border-radius: 999px;
       padding: 13px 22px;
-      font-size: 15px;
+      font-size: calc(15px * var(--font-scale));
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -748,7 +794,7 @@
       align-items: center;
       justify-content: space-between;
     }
-    .year-nav strong { font-size: 17px; font-weight: 800; }
+    .year-nav strong { font-size: calc(17px * var(--font-scale)); font-weight: 800; }
 
     .month-grid {
       display: grid;
@@ -762,7 +808,7 @@
       color: var(--text-primary);
       border-radius: 12px;
       padding: 10px 0;
-      font-size: 14px;
+      font-size: calc(14px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
     }
@@ -798,7 +844,7 @@
       background: none;
       padding: 6px 16px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       color: var(--text-secondary);
       cursor: pointer;
@@ -822,14 +868,14 @@
       gap: 5px;
       flex-shrink: 0;
     }
-    .amount-cat { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .amount-cat { font-size: calc(13px * var(--font-scale)); font-weight: 700; color: var(--text-primary); }
     .currency-select {
       background: var(--bg-card-secondary);
       border: 1px solid var(--border-color);
       color: var(--text-primary);
       border-radius: 8px;
       padding: 4px 6px;
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
     }
@@ -840,7 +886,7 @@
       flex: 1;
     }
     .expr-preview {
-      font-size: 11px;
+      font-size: calc(11px * var(--font-scale));
       color: var(--text-muted);
       min-height: 15px;
       white-space: nowrap;
@@ -849,7 +895,7 @@
     }
     .amount-display strong {
       display: block;
-      font-size: 25px;
+      font-size: calc(25px * var(--font-scale));
       font-weight: 800;
       line-height: 1.15;
       white-space: nowrap;
@@ -857,7 +903,7 @@
       text-overflow: ellipsis;
     }
     .twd-convert-hint {
-      font-size: 11px;
+      font-size: calc(11px * var(--font-scale));
       font-weight: 600;
       color: var(--income);
       margin-top: 2px;
@@ -872,7 +918,7 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 6px 12px;
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       color: var(--text-secondary);
     }
     .fx-bar.show { display: flex; }
@@ -889,7 +935,7 @@
       border: 1px solid var(--border-color);
       border-radius: 8px;
       padding: 4px 8px;
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 700;
       color: var(--text-primary);
       text-align: right;
@@ -915,8 +961,8 @@
     }
     .cat-chip.selected { border-color: var(--accent); background: var(--bg-card-secondary); }
     .cat-chip.manage-chip { border-style: dashed; color: var(--text-secondary); }
-    .cat-chip div { font-size: 16px; margin-bottom: 1px; }
-    .cat-chip span { font-size: 11px; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-chip div { font-size: calc(16px * var(--font-scale)); margin-bottom: 1px; }
+    .cat-chip span { font-size: calc(11px * var(--font-scale)); font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .meta-row { display: grid; grid-template-columns: 130px 1fr; gap: 8px; }
 
@@ -925,7 +971,7 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 8px 11px;
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       color: var(--text-primary);
       width: 100%;
     }
@@ -984,7 +1030,7 @@
       gap: 8px;
     }
 
-    .manage-info { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+    .manage-info { display: flex; align-items: center; gap: 10px; font-size: calc(14px * var(--font-scale)); font-weight: 600; }
 
     .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
@@ -1035,7 +1081,7 @@
       border: none;
       border-radius: 12px;
       padding: 9px 14px;
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -1100,16 +1146,6 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <circle cx="11" cy="11" r="7.5"/>
             <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
-          </svg>
-        </button>
-
-        <button class="icon-btn" id="themeToggle" aria-label="切換深淺色主題" title="切換深淺色">
-          <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none">
-            <circle cx="12" cy="12" r="5"/>
-            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
           </svg>
         </button>
 
@@ -1183,7 +1219,7 @@
             <button type="button" class="chart-tab-btn" data-chart-type="income">收入分析</button>
           </div>
           <div class="chart-head-row">
-            <div id="chartHeading" style="font-weight:700;font-size:15px;">支出分類佔比 (折合台幣)</div>
+            <div id="chartHeading" style="font-weight:700;font-size:calc(15px * var(--font-scale));">支出分類佔比 (折合台幣)</div>
           </div>
           <div class="chart-wrap">
             <canvas id="donutCanvas" width="420" height="420" style="width:210px;height:210px;"></canvas>
@@ -1226,6 +1262,48 @@
           </div>
         </div>
 
+        <!-- 外觀與字體大小設定卡片（位於多幣別設定上方） -->
+        <div class="cloud-card">
+          <div class="pref-row">
+            <div class="action-left">
+              <div class="action-badge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+              </div>
+              <div class="action-text">
+                <strong>外觀主題模式</strong>
+                <span id="themeDescLabel">目前為淺色模式</span>
+              </div>
+            </div>
+            <div class="seg-group" id="themeSegGroup">
+              <button type="button" class="seg-btn active" data-theme-val="light">淺色</button>
+              <button type="button" class="seg-btn" data-theme-val="dark">深色</button>
+            </div>
+          </div>
+
+          <div class="pref-divider"></div>
+
+          <div class="pref-row">
+            <div class="action-left">
+              <div class="action-badge">
+                <span style="font-size:15px;font-weight:800;">Aa</span>
+              </div>
+              <div class="action-text">
+                <strong>介面字體大小</strong>
+                <span>調整明細與統計文字比例</span>
+              </div>
+            </div>
+            <div class="seg-group" id="fontSizeSegGroup">
+              <button type="button" class="seg-btn active" data-font-val="sm">小</button>
+              <button type="button" class="seg-btn" data-font-val="md">中</button>
+              <button type="button" class="seg-btn" data-font-val="lg">大</button>
+              <button type="button" class="seg-btn" data-font-val="xl">特大</button>
+            </div>
+          </div>
+        </div>
+
         <button class="action-card" id="btnOpenCurrencyManager">
           <div class="action-left">
             <div class="action-badge">
@@ -1260,10 +1338,11 @@
         <button class="action-card" id="btnExportCsv">
           <div class="action-left">
             <div class="action-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+                <line x1="3" y1="9" x2="21" y2="9"/>
+                <line x1="3" y1="15" x2="21" y2="15"/>
+                <line x1="9" y1="9" x2="9" y2="21"/>
               </svg>
             </div>
             <div class="action-text">
@@ -1281,10 +1360,10 @@
         <button class="action-card" id="btnExportJson">
           <div class="action-left">
             <div class="action-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="21 8 21 21 3 21 3 8"/>
+                <rect x="1" y="3" width="22" height="5" rx="1.5"/>
+                <line x1="10" y1="12" x2="14" y2="12"/>
               </svg>
             </div>
             <div class="action-text">
@@ -1302,10 +1381,10 @@
         <button class="action-card" id="btnImportJson">
           <div class="action-left">
             <div class="action-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <polyline points="3 3 3 8 8 8"/>
+                <polyline points="12 7 12 12 15 14"/>
               </svg>
             </div>
             <div class="action-text">
@@ -1371,7 +1450,7 @@
         <div class="month-grid" id="monthGrid"></div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
           <button type="button" class="primary-btn" id="jumpTodayBtn" style="flex:1;">回到本月</button>
-          <button type="button" class="icon-btn" id="closeMonthJumpBtn" style="border-radius:12px;width:auto;padding:0 14px;font-size:13px;font-weight:700;">關閉</button>
+          <button type="button" class="icon-btn" id="closeMonthJumpBtn" style="border-radius:12px;width:auto;padding:0 14px;font-size:calc(13px * var(--font-scale));font-weight:700;">關閉</button>
         </div>
       </div>
     </div>
@@ -1382,7 +1461,7 @@
         <div class="drawer-header">
           <div style="display:flex;align-items:center;gap:8px;">
             <span id="catDetailDot" class="color-dot" style="width:12px;height:12px;"></span>
-            <strong id="catDetailTitle" style="font-size:16px;">🍱 飲食明細</strong>
+            <strong id="catDetailTitle" style="font-size:calc(16px * var(--font-scale));">🍱 飲食明細</strong>
           </div>
           <button class="icon-btn" id="closeCatDetailBtn" aria-label="關閉">✕</button>
         </div>
@@ -1476,10 +1555,10 @@
         </div>
 
         <div class="add-box">
-          <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">新增分類項目</div>
+          <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增分類項目</div>
           <div class="emoji-picker" id="emojiPicker"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;color:var(--text-secondary);">圖表代表色</span>
+            <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">圖表代表色</span>
             <div class="color-picker" id="colorPicker"></div>
           </div>
           <div style="display:flex;gap:8px;">
@@ -1488,7 +1567,7 @@
           </div>
         </div>
 
-        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-top:2px;">現有分類列表</div>
+        <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);margin-top:2px;">現有分類列表</div>
         <div class="manage-list" id="catManageList"></div>
       </div>
     </div>
@@ -1497,12 +1576,12 @@
     <div class="overlay" id="currencyManagerOverlay" style="z-index: 65;">
       <div class="drawer" onclick="event.stopPropagation()">
         <div class="drawer-header">
-          <strong style="font-size:16px;">多幣別與匯率管理</strong>
+          <strong style="font-size:calc(16px * var(--font-scale));">多幣別與匯率管理</strong>
           <button class="icon-btn" id="closeCurrencyManagerBtn" aria-label="關閉">✕</button>
         </div>
 
         <div class="add-box">
-          <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">新增自訂幣別</div>
+          <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增自訂幣別</div>
           <div style="display:grid;grid-template-columns:1fr 80px 1fr;gap:6px;">
             <input type="text" id="newCurCode" class="meta-input" maxlength="6" placeholder="代碼(如 THB)" />
             <input type="text" id="newCurSymbol" class="meta-input" maxlength="5" placeholder="符號(฿)" />
@@ -1514,7 +1593,7 @@
           </div>
         </div>
 
-        <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-top:2px;">已啟用幣別（可隨時修改預設匯率）</div>
+        <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);margin-top:2px;">已啟用幣別（可隨時修改預設匯率）</div>
         <div class="manage-list" id="currencyManageList"></div>
       </div>
     </div>
@@ -1525,6 +1604,7 @@
     const CATEGORY_KEY = 'mobile_expense_categories_v1';
     const CURRENCY_KEY = 'mobile_expense_currencies_v1';
     const THEME_KEY = 'mobile_expense_theme_v1';
+    const FONT_SIZE_KEY = 'mobile_expense_fontsize_v1';
     const PRIVACY_KEY = 'mobile_expense_privacy_v1';
 
     // Google 試算表同步設定
@@ -1667,6 +1747,11 @@
         if (!silent) showToast('請先輸入 Apps Script 網址');
         return;
       }
+      if (!silent) {
+        if (!confirm(`確定要將目前本機共 ${transactions.length} 筆紀錄同步至 Google 試算表嗎？\n（將會覆蓋試算表內的雲端備份）`)) {
+          return;
+        }
+      }
       const btnPush = document.getElementById('btnPushCloud');
       btnPush.disabled = true;
       if (!silent) btnPush.textContent = '同步上傳中...';
@@ -1743,14 +1828,16 @@
     document.getElementById('btnPushCloud').addEventListener('click', () => pushToGoogleSheet(false));
     document.getElementById('btnPullCloud').addEventListener('click', pullFromGoogleSheet);
 
-    // ================= 主題與隱私遮罩 =================
+    // ================= 主題、字體大小與隱私遮罩 =================
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem(THEME_KEY, theme);
       const isDark = theme === 'dark';
-      document.getElementById('iconMoon').style.display = isDark ? 'none' : 'block';
-      document.getElementById('iconSun').style.display = isDark ? 'block' : 'none';
       document.getElementById('metaThemeColor').setAttribute('content', isDark ? '#090D16' : '#F4F5F7');
+      document.getElementById('themeDescLabel').textContent = isDark ? '目前為深色模式' : '目前為淺色模式';
+      document.querySelectorAll('#themeSegGroup .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-theme-val') === theme);
+      });
       if (document.getElementById('page-chart').classList.contains('active')) {
         renderChart();
       }
@@ -1760,9 +1847,32 @@
       (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     applyTheme(savedTheme);
 
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
+    document.querySelectorAll('#themeSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.getAttribute('data-theme-val'));
+      });
+    });
+
+    function applyFontSize(sizeKey) {
+      const validKeys = ['sm', 'md', 'lg', 'xl'];
+      const target = validKeys.includes(sizeKey) ? sizeKey : 'sm';
+      document.documentElement.setAttribute('data-font-size', target);
+      localStorage.setItem(FONT_SIZE_KEY, target);
+      document.querySelectorAll('#fontSizeSegGroup .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-font-val') === target);
+      });
+    }
+
+    const savedFontSize = localStorage.getItem(FONT_SIZE_KEY) || 'sm';
+    applyFontSize(savedFontSize);
+
+    document.querySelectorAll('#fontSizeSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-font-val');
+        applyFontSize(val);
+        const labelMap = { sm: '小', md: '中', lg: '大', xl: '特大' };
+        showToast(`字體已切換為「${labelMap[val]}」`);
+      });
     });
 
     function syncPrivacyIcons() {
