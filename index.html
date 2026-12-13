@@ -6,7 +6,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#F4F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>極簡手機記帳本</title>
+  <title>極簡記帳本</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <style>
@@ -1319,7 +1319,7 @@
 
       <!-- 分頁 3：設定與備份 -->
       <section id="page-backup" class="tab-page">
-        <!-- 大卡片 1：Google 試算表雲端同步 + 建議手動備份提醒 -->
+        <!-- Google 試算表雲端自動同步卡片 -->
         <div class="cloud-card">
           <div class="cloud-header">
             <div class="action-left">
@@ -1345,9 +1345,10 @@
             <button type="button" class="primary-btn" id="btnPushCloud">立即同步至試算表</button>
             <button type="button" class="secondary-btn" id="btnPullCloud">從試算表還原資料</button>
           </div>
+        </div>
 
-          <div class="pref-divider"></div>
-
+        <!-- 定期手動備份提醒卡片 -->
+        <div class="cloud-card">
           <div class="pref-row">
             <div class="action-left">
               <div class="action-badge" style="color:var(--accent);">
@@ -1357,7 +1358,7 @@
                 </svg>
               </div>
               <div class="action-text">
-                <strong>手動備份提醒</strong>
+                <strong>建議手動備份提醒</strong>
                 <span id="backupReminderDesc">目前已關閉定期提醒</span>
               </div>
             </div>
