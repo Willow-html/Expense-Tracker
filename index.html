@@ -171,7 +171,7 @@
       white-space: nowrap;
     }
 
-    /* 展開式搜尋列（點擊右上角放大鏡才出現） */
+    /* 展開式搜尋列 */
     .search-drawer-bar {
       flex-shrink: 0;
       display: none;
@@ -396,6 +396,47 @@
     .progress-fill { height: 100%; border-radius: 999px; }
 
     /* 設定與備份功能列 */
+    .cloud-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cloud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cloud-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .secondary-btn {
+      background: var(--bg-card-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .secondary-btn:disabled, .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     .action-card {
       display: flex;
       align-items: center;
@@ -410,9 +451,10 @@
       cursor: pointer;
       text-align: left;
       box-shadow: var(--shadow-sm);
+      gap: 10px;
     }
 
-    .action-left { display: flex; align-items: center; gap: 12px; }
+    .action-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .action-badge {
       width: 40px;
@@ -425,8 +467,41 @@
       flex-shrink: 0;
     }
 
+    .action-text { min-width: 0; }
     .action-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
-    .action-text span { display: block; font-size: 12px; color: var(--text-secondary); }
+    .action-text span { display: block; font-size: 12px; color: var(--text-secondary); line-height: 1.35; }
+
+    /* Switch 開關元件 */
+    .switch-toggle {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .switch-toggle input { opacity: 0; width: 0; height: 0; }
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border-color);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch-toggle input:checked + .switch-slider { background-color: var(--income); }
+    .switch-toggle input:checked + .switch-slider:before { transform: translateX(20px); }
 
     .danger-btn {
       background: rgba(239, 68, 68, 0.12);
@@ -437,6 +512,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* 底部導覽列 */
@@ -851,7 +927,6 @@
       </div>
 
       <div class="top-controls">
-        <!-- 右上角放大鏡搜尋按鈕 -->
         <button class="icon-btn" id="toggleSearchBtn" aria-label="搜尋明細" title="搜尋所有月份明細">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <circle cx="11" cy="11" r="7.5"/>
@@ -889,7 +964,7 @@
             <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
           </svg>
         </span>
-        <input type="text" id="searchInput" class="search-input" placeholder="搜尋所有月份明細（如：薪資、油資）" />
+        <input type="text" id="searchInput" class="search-input" placeholder="搜尋所有月份明細（如：油資、薪資）" />
         <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="清除文字">✕</button>
       </div>
       <button type="button" id="closeSearchBtn" class="search-cancel-btn">取消</button>
@@ -948,6 +1023,55 @@
 
       <!-- 分頁 3：設定與備份 -->
       <section id="page-backup" class="tab-page">
+        <!-- 1. Google 試算表雲端自動同步卡片 -->
+        <div class="cloud-card">
+          <div class="cloud-header">
+            <div class="action-left">
+              <div class="action-badge" style="color:var(--income);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                </svg>
+              </div>
+              <div class="action-text">
+                <strong>Google 試算表雲端同步</strong>
+                <span id="cloudSyncStatus">尚未設定 Apps Script 網址</span>
+              </div>
+            </div>
+            <label class="switch-toggle" aria-label="切換雲端自動同步">
+              <input type="checkbox" id="cloudSyncSwitch" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <input type="url" id="gsheetUrlInput" class="meta-input" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
+
+          <div class="cloud-actions">
+            <button type="button" class="primary-btn" id="btnPushCloud">立即同步至試算表</button>
+            <button type="button" class="secondary-btn" id="btnPullCloud">從試算表還原資料</button>
+          </div>
+        </div>
+
+        <!-- 2. 本機每日首筆異動自動下載開關 -->
+        <div class="action-card" style="cursor:default;">
+          <div class="action-left">
+            <div class="action-badge">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
+            <div class="action-text">
+              <strong>本機每日首筆自動下載備份</strong>
+              <span id="autoBackupStatusText">每天首次異動自動下載 JSON（建議將瀏覽器預設下載設為 Expense Tracker 資料夾）</span>
+            </div>
+          </div>
+          <label class="switch-toggle" aria-label="切換本機每日自動下載備份">
+            <input type="checkbox" id="autoBackupSwitch" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
         <button class="action-card" id="btnOpenCurrencyManager">
           <div class="action-left">
             <div class="action-badge">
@@ -989,7 +1113,7 @@
               </svg>
             </div>
             <div class="action-text">
-              <strong>匯出 Excel 表格 (.CSV)</strong>
+              <strong>手動匯出 Excel 表格 (.CSV)</strong>
               <span>含原幣別、匯率與折合台幣欄位</span>
             </div>
           </div>
@@ -1010,7 +1134,7 @@
               </svg>
             </div>
             <div class="action-text">
-              <strong>匯出完整備份 (.JSON)</strong>
+              <strong>手動匯出完整備份 (.JSON)</strong>
               <span>包含明細、自訂分類與幣別匯率設定</span>
             </div>
           </div>
@@ -1032,7 +1156,7 @@
             </div>
             <div class="action-text">
               <strong>匯入還原備份 (.JSON)</strong>
-              <span>選擇先前匯出的 JSON 檔案還原資料</span>
+              <span>選擇本機 JSON 檔案還原資料</span>
             </div>
           </div>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1112,7 +1236,6 @@
           </div>
         </div>
 
-        <!-- 金額與幣別切換區 -->
         <div class="amount-display">
           <div class="amount-left-col">
             <span class="amount-cat" id="selectedCatLabel">🍱 飲食</span>
@@ -1125,7 +1248,6 @@
           </div>
         </div>
 
-        <!-- 選擇外幣時顯示的匯率微調列 -->
         <div class="fx-bar" id="fxBar">
           <span>對台幣匯率 (1 <span id="fxCodeLabel">JPY</span> =)</span>
           <div class="fx-input-group">
@@ -1141,7 +1263,6 @@
           <input type="text" id="txNote" class="meta-input" placeholder="輸入備註（選填）" />
         </div>
 
-        <!-- 四則運算計算機鍵盤 -->
         <div class="keypad" id="keypad">
           <button class="key-btn key-op" data-key="C">C</button>
           <button class="key-btn key-op" data-key="/">÷</button>
@@ -1234,6 +1355,15 @@
     const THEME_KEY = 'mobile_expense_theme_v1';
     const PRIVACY_KEY = 'mobile_expense_privacy_v1';
 
+    // Google 試算表同步設定
+    const GSHEET_URL_KEY = 'mobile_expense_gsheet_url_v1';
+    const GSHEET_AUTO_KEY = 'mobile_expense_gsheet_auto_v1';
+    const GSHEET_LAST_SYNC_KEY = 'mobile_expense_gsheet_lastsync_v1';
+
+    // 本機每日首筆自動下載備份設定
+    const AUTO_BACKUP_ENABLED_KEY = 'mobile_expense_autobackup_enabled_v1';
+    const AUTO_BACKUP_LAST_DATE_KEY = 'mobile_expense_autobackup_lastdate_v1';
+
     const DEFAULT_CATEGORIES = {
       expense: [
         { id: 'food', name: '飲食', icon: '🍱', color: '#F97316' },
@@ -1270,6 +1400,14 @@
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let hideSummary = localStorage.getItem(PRIVACY_KEY) === 'true';
 
+    let gsheetUrl = localStorage.getItem(GSHEET_URL_KEY) || '';
+    let gsheetAuto = localStorage.getItem(GSHEET_AUTO_KEY) === 'true';
+    let gsheetLastSync = localStorage.getItem(GSHEET_LAST_SYNC_KEY) || '';
+    let syncTimer = null;
+
+    let autoBackupEnabled = localStorage.getItem(AUTO_BACKUP_ENABLED_KEY) !== 'false';
+    let lastAutoBackupDate = localStorage.getItem(AUTO_BACKUP_LAST_DATE_KEY) || '';
+
     let viewDate = new Date();
     let jumpPickerYear = viewDate.getFullYear();
     let searchQuery = '';
@@ -1296,7 +1434,183 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
     }
 
-    // 主題初始化與切換
+    function getTodayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function buildBackupPayload() {
+      return {
+        version: 3,
+        transactions,
+        categories,
+        currencies
+      };
+    }
+
+    // ================= 1. 本機每日首筆自動下載備份邏輯 =================
+    function syncAutoBackupUI() {
+      const sw = document.getElementById('autoBackupSwitch');
+      const txt = document.getElementById('autoBackupStatusText');
+      sw.checked = autoBackupEnabled;
+      if (!autoBackupEnabled) {
+        txt.textContent = '已關閉（僅手動匯出或雲端同步）';
+      } else if (lastAutoBackupDate) {
+        txt.textContent = `已開啟（上次下載：${lastAutoBackupDate}）· 建議設預設下載至 Expense Tracker 資料夾`;
+      } else {
+        txt.textContent = '每天首次異動自動下載 JSON · 建議設預設下載至 Expense Tracker 資料夾';
+      }
+    }
+    syncAutoBackupUI();
+
+    document.getElementById('autoBackupSwitch').addEventListener('change', (e) => {
+      autoBackupEnabled = e.target.checked;
+      localStorage.setItem(AUTO_BACKUP_ENABLED_KEY, String(autoBackupEnabled));
+      syncAutoBackupUI();
+      showToast(autoBackupEnabled ? '已開啟本機每日首筆自動下載' : '已關閉本機自動下載');
+    });
+
+    function checkAndTriggerDailyAutoBackup(actionToastMsg) {
+      const todayIso = getTodayIso();
+      if (autoBackupEnabled && lastAutoBackupDate !== todayIso) {
+        lastAutoBackupDate = todayIso;
+        localStorage.setItem(AUTO_BACKUP_LAST_DATE_KEY, todayIso);
+        syncAutoBackupUI();
+        downloadFile(
+          JSON.stringify(buildBackupPayload(), null, 2),
+          `記帳自動備份_${todayIso}.json`,
+          'application/json'
+        );
+        showToast(`${actionToastMsg}（已自動備份今日檔）`);
+      } else {
+        showToast(actionToastMsg);
+      }
+    }
+
+    // ================= 2. Google 試算表雲端同步邏輯 =================
+    function syncCloudUI() {
+      const urlInput = document.getElementById('gsheetUrlInput');
+      const sw = document.getElementById('cloudSyncSwitch');
+      const statusEl = document.getElementById('cloudSyncStatus');
+
+      urlInput.value = gsheetUrl;
+      sw.checked = gsheetAuto;
+
+      if (!gsheetUrl) {
+        statusEl.textContent = '尚未設定 Apps Script 網址';
+      } else if (gsheetAuto) {
+        statusEl.textContent = gsheetLastSync ? `自動同步已開啟 · 上次：${gsheetLastSync}` : '自動同步已開啟（異動時背景上傳）';
+      } else {
+        statusEl.textContent = gsheetLastSync ? `已連線（手動模式）· 上次：${gsheetLastSync}` : '已填寫網址（目前為手動同步）';
+      }
+    }
+    syncCloudUI();
+
+    document.getElementById('gsheetUrlInput').addEventListener('change', (e) => {
+      gsheetUrl = e.target.value.trim();
+      localStorage.setItem(GSHEET_URL_KEY, gsheetUrl);
+      if (gsheetUrl && !gsheetAuto) {
+        gsheetAuto = true;
+        localStorage.setItem(GSHEET_AUTO_KEY, 'true');
+      }
+      syncCloudUI();
+      showToast('已儲存 Google 試算表網址');
+    });
+
+    document.getElementById('cloudSyncSwitch').addEventListener('change', (e) => {
+      if (e.target.checked && !gsheetUrl) {
+        e.target.checked = false;
+        showToast('請先在下方貼上 Apps Script 網址');
+        return;
+      }
+      gsheetAuto = e.target.checked;
+      localStorage.setItem(GSHEET_AUTO_KEY, String(gsheetAuto));
+      syncCloudUI();
+      showToast(gsheetAuto ? '已開啟雲端自動同步' : '已關閉自動同步');
+    });
+
+    async function pushToGoogleSheet(silent = false) {
+      if (!gsheetUrl) {
+        if (!silent) showToast('請先輸入 Apps Script 網址');
+        return;
+      }
+      const btnPush = document.getElementById('btnPushCloud');
+      btnPush.disabled = true;
+      if (!silent) btnPush.textContent = '同步上傳中...';
+
+      try {
+        const res = await fetch(gsheetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(buildBackupPayload())
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+          gsheetLastSync = `${getTodayIso()} ${nowStr}`;
+          localStorage.setItem(GSHEET_LAST_SYNC_KEY, gsheetLastSync);
+          syncCloudUI();
+          if (!silent) showToast(`雲端同步成功（共 ${data.count} 筆）`);
+        } else {
+          throw new Error(data.message || '同步失敗');
+        }
+      } catch (err) {
+        if (!silent) showToast('雲端同步失敗，請檢查網址與部署權限');
+      } finally {
+        btnPush.disabled = false;
+        btnPush.textContent = '立即同步至試算表';
+      }
+    }
+
+    function scheduleAutoCloudSync() {
+      if (!gsheetAuto || !gsheetUrl) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        pushToGoogleSheet(true);
+      }, 1200);
+    }
+
+    async function pullFromGoogleSheet() {
+      if (!gsheetUrl) return showToast('請先輸入 Apps Script 網址');
+      if (!confirm('確定要從 Google 試算表拉取資料並覆蓋目前手機上的紀錄嗎？')) return;
+
+      const btnPull = document.getElementById('btnPullCloud');
+      btnPull.disabled = true;
+      btnPull.textContent = '讀取雲端中...';
+
+      try {
+        const res = await fetch(gsheetUrl);
+        const parsed = await res.json();
+        if (parsed.status === 'empty') {
+          showToast('Google 試算表內尚無備份資料');
+        } else if (parsed && Array.isArray(parsed.transactions)) {
+          transactions = parsed.transactions;
+          if (parsed.categories) {
+            categories = parsed.categories;
+            saveCategories();
+          }
+          if (parsed.currencies) {
+            currencies = parsed.currencies;
+            saveCurrencies();
+          }
+          saveStorage();
+          renderAll();
+          showToast(`成功從雲端還原 ${transactions.length} 筆紀錄`);
+        } else {
+          throw new Error('回傳格式錯誤');
+        }
+      } catch (err) {
+        showToast('雲端讀取失敗，請確認部署權限設為「所有人」');
+      } finally {
+        btnPull.disabled = false;
+        btnPull.textContent = '從試算表還原資料';
+      }
+    }
+
+    document.getElementById('btnPushCloud').addEventListener('click', () => pushToGoogleSheet(false));
+    document.getElementById('btnPullCloud').addEventListener('click', pullFromGoogleSheet);
+
+    // ================= 主題與隱私遮罩 =================
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem(THEME_KEY, theme);
@@ -1318,7 +1632,6 @@
       applyTheme(next);
     });
 
-    // 隱私遮罩按鈕狀態同步
     function syncPrivacyIcons() {
       document.getElementById('iconEyeOpen').style.display = hideSummary ? 'none' : 'block';
       document.getElementById('iconEyeClosed').style.display = hideSummary ? 'block' : 'none';
@@ -1336,7 +1649,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 1800);
+      setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function getCurrencyMeta(code, fallbackSymbol = 'NT$') {
@@ -1368,7 +1681,6 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // 安全四則運算求值
     function evaluateExpression(expr) {
       const cleaned = expr.replace(/[+\-*/.]+$/, '');
       if (!cleaned) return 0;
@@ -1823,9 +2135,7 @@
         selectedCurrency = 'TWD';
         currentRate = 1;
         exprStr = '0';
-        const today = new Date();
-        const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-        document.getElementById('txDate').value = iso;
+        document.getElementById('txDate').value = getTodayIso();
         document.getElementById('txNote').value = '';
         document.getElementById('btnDeleteTx').style.display = 'none';
       }
@@ -1867,7 +2177,8 @@
         saveStorage();
         document.getElementById('drawerOverlay').classList.remove('open');
         renderAll();
-        showToast('已刪除紀錄');
+        scheduleAutoCloudSync();
+        checkAndTriggerDailyAutoBackup('已刪除紀錄');
       }
     });
 
@@ -1922,19 +2233,21 @@
           note: noteVal
         };
 
+        let statusMsg = '已新增記帳';
         if (editingId !== null) {
           const idx = transactions.findIndex(t => t.id === editingId);
           if (idx !== -1) transactions[idx] = recordPayload;
-          showToast('已更新紀錄');
+          statusMsg = '已更新紀錄';
         } else {
           transactions.push(recordPayload);
-          showToast('已新增記帳');
         }
 
         saveStorage();
         viewDate = new Date(dateVal + 'T00:00:00');
         document.getElementById('drawerOverlay').classList.remove('open');
         renderAll();
+        scheduleAutoCloudSync();
+        checkAndTriggerDailyAutoBackup(statusMsg);
         return;
       } else if (operators.includes(key)) {
         const lastChar = exprStr.slice(-1);
@@ -2022,6 +2335,7 @@
       renderCategoryManager();
       renderCategoryGrid();
       renderAll();
+      scheduleAutoCloudSync();
       showToast('已刪除分類');
     };
 
@@ -2053,6 +2367,7 @@
       }
       renderCategoryManager();
       renderCategoryGrid();
+      scheduleAutoCloudSync();
       showToast(`已新增「${name}」`);
     });
 
@@ -2099,6 +2414,7 @@
           currentRate = num;
           syncFxBarUI();
         }
+        scheduleAutoCloudSync();
         showToast(`已更新 ${currencies[idx].code} 預設匯率`);
       }
     };
@@ -2113,6 +2429,7 @@
       }
       renderCurrencySelect();
       renderCurrencyManager();
+      scheduleAutoCloudSync();
       showToast(`已移除 ${code}`);
     };
 
@@ -2138,6 +2455,7 @@
       renderCurrencySelect();
       syncFxBarUI();
       renderCurrencyManager();
+      scheduleAutoCloudSync();
       showToast(`已新增 ${code} (${symbol})`);
     });
 
@@ -2149,7 +2467,7 @@
       document.getElementById('currencyManagerOverlay').classList.remove('open');
     });
 
-    // ================= 備份與匯出 =================
+    // ================= 本機手動備份與匯出 =================
     document.getElementById('btnExportCsv').addEventListener('click', () => {
       if (transactions.length === 0) return showToast('目前沒有資料可匯出');
       const header = ['日期', '收支類型', '分類', '原幣別', '原幣金額', '匯率', '折合台幣(TWD)', '備註'];
@@ -2175,13 +2493,7 @@
     });
 
     document.getElementById('btnExportJson').addEventListener('click', () => {
-      const backupPayload = {
-        version: 3,
-        transactions,
-        categories,
-        currencies
-      };
-      downloadFile(JSON.stringify(backupPayload, null, 2), `記帳備份_${getMonthKey(viewDate)}.json`, 'application/json');
+      downloadFile(JSON.stringify(buildBackupPayload(), null, 2), `記帳備份_${getTodayIso()}.json`, 'application/json');
       showToast('已匯出 JSON 備份');
     });
 
@@ -2191,8 +2503,10 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     document.getElementById('btnImportJson').addEventListener('click', () => {
@@ -2223,6 +2537,7 @@
           }
           saveStorage();
           renderAll();
+          scheduleAutoCloudSync();
           showToast(`成功匯入 ${transactions.length} 筆紀錄`);
         } catch {
           showToast('匯入失敗：檔案格式不正確');
@@ -2233,11 +2548,11 @@
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
-      if (confirm('確定要清除所有記帳資料嗎？此動作無法復原。')) {
+      if (confirm('確定要清除目前瀏覽器內的所有記帳資料嗎？（不會刪除已同步至 Google 試算表的備份）')) {
         transactions = [];
         saveStorage();
         renderAll();
-        showToast('已清除所有資料');
+        showToast('已清除本機資料');
       }
     });
 
