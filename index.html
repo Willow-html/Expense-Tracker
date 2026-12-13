@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" id="metaThemeColor" content="#F4F5F7" />
-  <title>極簡記帳本</title>
+  <title>極簡手機記帳本</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <style>
@@ -408,6 +408,32 @@
       border-radius: 20px;
       padding: 18px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-card-secondary);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+    .chart-tab-btn {
+      border: none;
+      background: none;
+      padding: 8px 0;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .chart-tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
       box-shadow: var(--shadow-sm);
     }
 
@@ -1141,17 +1167,21 @@
         <div id="txListContainer"></div>
       </section>
 
-      <!-- 分頁 2：消費分析 -->
+      <!-- 分頁 2：消費分析（含支出與收入雙分頁） -->
       <section id="page-chart" class="tab-page">
         <div class="card-box">
+          <div class="chart-tabs">
+            <button type="button" class="chart-tab-btn active" data-chart-type="expense">支出分析</button>
+            <button type="button" class="chart-tab-btn" data-chart-type="income">收入分析</button>
+          </div>
           <div class="chart-head-row">
-            <div style="font-weight:700;font-size:15px;">支出分類佔比 (折合台幣)</div>
+            <div id="chartHeading" style="font-weight:700;font-size:15px;">支出分類佔比 (折合台幣)</div>
             <span class="chart-hint-badge">點擊類別看明細</span>
           </div>
           <div class="chart-wrap">
             <canvas id="donutCanvas" width="420" height="420" style="width:210px;height:210px;"></canvas>
             <div class="chart-center">
-              <span>總支出 (TWD)</span>
+              <span id="chartTotalLabel">總支出 (TWD)</span>
               <strong id="chartTotal">NT$0</strong>
             </div>
           </div>
@@ -1339,7 +1369,7 @@
       </div>
     </div>
 
-    <!-- 消費分析：單一類別當月明細抽屜 -->
+    <!-- 消費分析：單一類別當月明細抽屜（支援支出與收入） -->
     <div class="overlay" id="catDetailOverlay" style="z-index: 48;">
       <div class="drawer" onclick="event.stopPropagation()">
         <div class="drawer-header">
@@ -1350,7 +1380,7 @@
           <button class="icon-btn" id="closeCatDetailBtn" aria-label="關閉">✕</button>
         </div>
         <div class="cat-detail-summary">
-          <span id="catDetailCount" style="color:var(--text-secondary);">共 0 筆消費</span>
+          <span id="catDetailCount" style="color:var(--text-secondary);">共 0 筆紀錄</span>
           <span id="catDetailTotal" style="color:var(--expense);">NT$0</span>
         </div>
         <div class="cat-detail-list" id="catDetailList"></div>
@@ -1550,8 +1580,10 @@
     let pickedEmoji = EMOJI_PRESETS[0];
     let pickedColor = COLOR_PRESETS[0];
 
-    // 消費分析圖表切片角度快取與目前檢視的分類明細 ID
+    // 消費分析狀態：'expense' | 'income'
+    let chartType = 'expense';
     let chartSlices = [];
+    let activeDetailType = 'expense';
     let activeDetailCatId = null;
     let activeDetailFallbackName = '';
 
@@ -1919,7 +1951,7 @@
     // 統一綁定觸控與滑鼠左滑手勢（加入嚴格方向鎖定與防誤觸門檻）
     function attachSwipeHandlers() {
       const ACTION_WIDTH = 76;
-      const DIRECTION_LOCK_PX = 25; // 手指移動超過 25px 才開始判定滑動方向
+      const DIRECTION_LOCK_PX = 14; // 手指移動超過 14px 才開始判定滑動方向
 
       document.querySelectorAll('.tx-item').forEach(item => {
         let startX = 0;
@@ -1952,8 +1984,8 @@
             if (Math.abs(dx) < DIRECTION_LOCK_PX && Math.abs(dy) < DIRECTION_LOCK_PX) {
               return; // 忽略微小手震
             }
-            // 必須水平位移明顯大於垂直位移（ 2 倍以上），才認定為左右滑動
-            if (Math.abs(dx) > Math.abs(dy) * 2) {
+            // 必須水平位移明顯大於垂直位移（1.8倍以上），才認定為左右滑動
+            if (Math.abs(dx) > Math.abs(dy) * 1.8) {
               swipeAxis = 'horizontal';
             } else {
               swipeAxis = 'vertical';
@@ -2141,7 +2173,7 @@
         renderChart();
       }
       if (document.getElementById('catDetailOverlay').classList.contains('open') && activeDetailCatId) {
-        renderCategoryDetailModal(activeDetailCatId, activeDetailFallbackName);
+        renderCategoryDetailModal(activeDetailType, activeDetailCatId, activeDetailFallbackName);
       }
     }
 
@@ -2199,30 +2231,45 @@
       renderAll();
     });
 
-    // ================= 消費分析環形圖與類別明細彈窗 =================
-    function renderCategoryDetailModal(catId, fallbackName = '') {
+    // ================= 消費分析雙分頁（支出 / 收入）與類別明細彈窗 =================
+    document.querySelectorAll('[data-chart-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chartType = btn.getAttribute('data-chart-type');
+        document.querySelectorAll('[data-chart-type]').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-chart-type') === chartType);
+        });
+        renderChart();
+      });
+    });
+
+    function renderCategoryDetailModal(txType, catId, fallbackName = '') {
+      activeDetailType = txType;
       activeDetailCatId = catId;
       activeDetailFallbackName = fallbackName;
 
+      const isExpense = txType === 'expense';
       const monthPrefix = getMonthKey(viewDate);
       const y = viewDate.getFullYear();
       const m = viewDate.getMonth() + 1;
-      const catMeta = getCategoryMeta('expense', catId, fallbackName || '已移除分類');
+      const catMeta = getCategoryMeta(txType, catId, fallbackName || '已移除分類');
 
       const items = transactions
-        .filter(t => t.date.startsWith(monthPrefix) && t.type === 'expense' && t.category === catId)
+        .filter(t => t.date.startsWith(monthPrefix) && t.type === txType && t.category === catId)
         .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
       const totalTwd = items.reduce((sum, t) => sum + getTxTwdAmount(t), 0);
 
       document.getElementById('catDetailDot').style.background = catMeta.color;
       document.getElementById('catDetailTitle').textContent = `${catMeta.icon} ${catMeta.name} (${y}年${m}月)`;
-      document.getElementById('catDetailCount').textContent = `共 ${items.length} 筆消費`;
-      document.getElementById('catDetailTotal').textContent = formatMoney(totalTwd, 'NT$');
+      document.getElementById('catDetailCount').textContent = `共 ${items.length} 筆${isExpense ? '支出' : '收入'}`;
+
+      const totalEl = document.getElementById('catDetailTotal');
+      totalEl.textContent = formatMoney(totalTwd, 'NT$');
+      totalEl.style.color = isExpense ? 'var(--expense)' : 'var(--income)';
 
       const listEl = document.getElementById('catDetailList');
       if (items.length === 0) {
-        listEl.innerHTML = `<div class="empty-state" style="padding:28px 16px;">此類別本月已無消費紀錄</div>`;
+        listEl.innerHTML = `<div class="empty-state" style="padding:28px 16px;">此類別本月已無${isExpense ? '支出' : '收入'}紀錄</div>`;
         return;
       }
 
@@ -2240,7 +2287,7 @@
               <div class="cat-detail-note">${t.note ? escapeHtml(t.note) : '<span style="color:var(--text-muted);font-weight:400;">（無備註）</span>'}</div>
             </div>
             <div class="tx-right">
-              <div class="tx-amount expense">-${formatMoney(t.amount, symbol)}</div>
+              <div class="tx-amount ${txType}">${isExpense ? '-' : '+'}${formatMoney(t.amount, symbol)}</div>
               ${isForeign ? `<div class="tx-twd-sub">≈ NT$${twdVal.toLocaleString('zh-TW')}</div>` : ''}
             </div>
           </div>
@@ -2248,8 +2295,8 @@
       }).join('');
     }
 
-    window.openCategoryDetailModal = function(catId, fallbackName = '') {
-      renderCategoryDetailModal(catId, fallbackName);
+    window.openCategoryDetailModal = function(txType, catId, fallbackName = '') {
+      renderCategoryDetailModal(txType, catId, fallbackName);
       document.getElementById('catDetailOverlay').classList.add('open');
     };
 
@@ -2263,16 +2310,20 @@
     });
 
     function renderChart() {
+      const isExpense = chartType === 'expense';
+      document.getElementById('chartHeading').textContent = isExpense ? '支出分類佔比 (折合台幣)' : '收入分類佔比 (折合台幣)';
+      document.getElementById('chartTotalLabel').textContent = isExpense ? '總支出 (TWD)' : '總收入 (TWD)';
+
       const monthPrefix = getMonthKey(viewDate);
-      const expenses = transactions.filter(t => t.date.startsWith(monthPrefix) && t.type === 'expense');
-      const totalTwd = expenses.reduce((s, t) => s + getTxTwdAmount(t), 0);
+      const records = transactions.filter(t => t.date.startsWith(monthPrefix) && t.type === chartType);
+      const totalTwd = records.reduce((s, t) => s + getTxTwdAmount(t), 0);
       document.getElementById('chartTotal').textContent = formatMoney(totalTwd, 'NT$');
 
       const map = {};
-      expenses.forEach(t => {
+      records.forEach(t => {
         const key = t.category;
         if (!map[key]) {
-          const meta = getCategoryMeta('expense', key, t.categoryName || '已移除分類');
+          const meta = getCategoryMeta(chartType, key, t.categoryName || '已移除分類');
           map[key] = { id: key, ...meta, val: 0 };
         }
         map[key].val += getTxTwdAmount(t);
@@ -2295,7 +2346,7 @@
         ctx.lineWidth = lineWidth;
         ctx.stroke();
         document.getElementById('categoryBreakdown').innerHTML =
-          `<div class="empty-state" style="padding:12px;">本月尚無支出資料</div>`;
+          `<div class="empty-state" style="padding:12px;">本月尚無${isExpense ? '支出' : '收入'}資料</div>`;
         return;
       }
 
@@ -2309,7 +2360,6 @@
         ctx.lineWidth = lineWidth;
         ctx.stroke();
 
-        // 紀錄每個色塊的角度範圍供點擊偵測
         chartSlices.push({
           id: item.id,
           name: item.name,
@@ -2341,7 +2391,7 @@
 
       document.querySelectorAll('#categoryBreakdown .cat-bar-item').forEach(row => {
         row.addEventListener('click', () => {
-          openCategoryDetailModal(row.dataset.catId, row.dataset.catName);
+          openCategoryDetailModal(chartType, row.dataset.catId, row.dataset.catName);
         });
       });
     }
@@ -2351,22 +2401,20 @@
       if (chartSlices.length === 0) return;
       const canvas = e.currentTarget;
       const rect = canvas.getBoundingClientRect();
-      // 轉換為 420x420 畫布座標（中心 210, 210）
       const x = (e.clientX - rect.left) * (420 / rect.width) - 210;
       const y = (e.clientY - rect.top) * (420 / rect.height) - 210;
       const dist = Math.hypot(x, y);
 
-      // 環形半徑 155、線寬 42（內緣 134 ～ 外緣 176，放寬容許度方便手指點擊）
       if (dist < 115 || dist > 195) return;
 
-      let angle = Math.atan2(y, x); // -PI ~ PI
+      let angle = Math.atan2(y, x);
       if (angle < -Math.PI / 2) {
-        angle += Math.PI * 2; // 對齊從 -PI/2（12點鐘方向）開始累計的角度區間
+        angle += Math.PI * 2;
       }
 
       const hit = chartSlices.find(s => angle >= s.startAngle && angle <= s.endAngle);
       if (hit) {
-        openCategoryDetailModal(hit.id, hit.name);
+        openCategoryDetailModal(chartType, hit.id, hit.name);
       }
     });
 
