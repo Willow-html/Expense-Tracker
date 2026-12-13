@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" id="metaThemeColor" content="#F4F5F7" />
-  <title>極簡手機記帳本</title>
+  <title>極簡記帳本</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <style>
@@ -89,7 +89,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 12px) + 8px) 16px 12px;
+      padding: calc(env(safe-area-inset-top, 12px) + 8px) 16px 10px;
       background-color: var(--bg-app);
       z-index: 10;
     }
@@ -115,12 +115,12 @@
     .top-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 33px;
+      height: 33px;
       border-radius: 50%;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
@@ -128,21 +128,26 @@
       display: grid;
       place-items: center;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .month-picker {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 3px;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      padding: 5px 10px;
+      padding: 4px 7px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
     }
 
-    .month-picker button {
+    .month-picker button.arrow-btn {
       background: none;
       border: none;
       color: var(--text-secondary);
@@ -150,6 +155,90 @@
       padding: 2px 4px;
       font-size: 14px;
       font-weight: 700;
+    }
+
+    .month-jump-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 3px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    /* 展開式搜尋列（點擊右上角放大鏡才出現） */
+    .search-drawer-bar {
+      flex-shrink: 0;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px 10px;
+      background-color: var(--bg-app);
+    }
+    .search-drawer-bar.open {
+      display: flex;
+    }
+
+    .search-bar-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent);
+      border-radius: 13px;
+      padding: 0 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-icon {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      margin-right: 7px;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: none;
+      color: var(--text-primary);
+      font-size: 13px;
+      padding: 8px 0;
+      outline: none;
+      min-width: 0;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .search-clear-btn {
+      background: var(--bg-card-secondary);
+      border: none;
+      color: var(--text-secondary);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .search-clear-btn.show { display: grid; }
+
+    .search-cancel-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+      white-space: nowrap;
     }
 
     /* 中央可捲動內容區 */
@@ -168,31 +257,67 @@
       background: var(--bg-hero);
       color: #FFFFFF;
       border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow-lg);
     }
 
-    .hero-label { font-size: 12px; color: #94A3B8; margin-bottom: 4px; }
-    .hero-balance { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 16px; }
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .hero-label { font-size: 12px; color: #94A3B8; }
+
+    .privacy-btn {
+      background: transparent;
+      border: none;
+      color: #CBD5E1;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .privacy-btn:active { opacity: 0.65; }
+
+    .hero-balance { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 14px; }
 
     .hero-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      padding-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .stat-item span { display: block; font-size: 11px; color: #94A3B8; margin-bottom: 2px; }
     .stat-item strong { font-size: 16px; font-weight: 700; }
 
+    .search-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin-bottom: 10px;
+    }
+
     /* 列表區塊 */
     .section-title {
       font-size: 13px;
       font-weight: 700;
       color: var(--text-secondary);
-      margin: 14px 4px 8px;
+      margin: 12px 4px 8px;
       display: flex;
       justify-content: space-between;
     }
@@ -371,6 +496,53 @@
       z-index: 50;
     }
     .overlay.open { display: flex; }
+    .overlay.center-modal {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .year-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .year-nav strong { font-size: 17px; font-weight: 800; }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .month-cell {
+      background: var(--bg-card-secondary);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .month-cell.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
 
     .drawer {
       width: 100%;
@@ -530,7 +702,7 @@
       width: 100%;
     }
 
-    /* 4x5 四則運算計算機鍵盤 */
+    /* 四則運算計算機鍵盤 */
     .keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -679,30 +851,70 @@
       </div>
 
       <div class="top-controls">
+        <!-- 右上角放大鏡搜尋按鈕 -->
+        <button class="icon-btn" id="toggleSearchBtn" aria-label="搜尋明細" title="搜尋所有月份明細">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="11" cy="11" r="7.5"/>
+            <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
+          </svg>
+        </button>
+
         <button class="icon-btn" id="themeToggle" aria-label="切換深淺色主題" title="切換深淺色">
-          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
-          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none">
+          <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none">
             <circle cx="12" cy="12" r="5"/>
             <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
           </svg>
         </button>
 
         <div class="month-picker">
-          <button id="prevMonth" aria-label="上個月">&lt;</button>
-          <span id="currentMonthLabel">2026年 12月</span>
-          <button id="nextMonth" aria-label="下個月">&gt;</button>
+          <button class="arrow-btn" id="prevMonth" aria-label="上個月">&lt;</button>
+          <button class="month-jump-btn" id="openMonthJumpBtn" title="快速選擇年份與月份">
+            <span id="currentMonthLabel">2026年 12月</span>
+            <span style="font-size:10px;opacity:0.75;">▾</span>
+          </button>
+          <button class="arrow-btn" id="nextMonth" aria-label="下個月">&gt;</button>
         </div>
       </div>
     </header>
+
+    <!-- 點擊放大鏡後展開的搜尋輸入列 -->
+    <div class="search-drawer-bar" id="searchDrawerBar">
+      <div class="search-bar-wrap">
+        <span class="search-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="11" cy="11" r="7.5"/>
+            <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
+          </svg>
+        </span>
+        <input type="text" id="searchInput" class="search-input" placeholder="搜尋所有月份明細（如：方櫃子、機油、薪資）" />
+        <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="清除文字">✕</button>
+      </div>
+      <button type="button" id="closeSearchBtn" class="search-cancel-btn">取消</button>
+    </div>
 
     <!-- 主內容區 -->
     <main class="main-scroll">
       <!-- 分頁 1：收支明細 -->
       <section id="page-list" class="tab-page active">
         <div class="hero-card">
-          <div class="hero-label">本月結餘 (折合台幣 TWD)</div>
+          <div class="hero-top-row">
+            <div class="hero-label">本月結餘 (折合台幣 TWD)</div>
+            <button class="privacy-btn" id="togglePrivacyBtn" aria-label="隱藏或顯示總覽金額" title="隱藏／顯示金額">
+              <svg id="iconEyeOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12C5.2 6.8 8.6 4.5 12 4.5C15.4 4.5 18.8 6.8 22 12C18.8 17.2 15.4 19.5 12 19.5C8.6 19.5 5.2 17.2 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg id="iconEyeClosed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <path d="M3 10C6.2 14.5 9.2 16 12 16C14.8 16 17.8 14.5 21 10"/>
+                <line x1="12" y1="16" x2="12" y2="19.5"/>
+                <line x1="7.2" y1="14.6" x2="5.5" y2="17.6"/>
+                <line x1="16.8" y1="14.6" x2="18.5" y2="17.6"/>
+              </svg>
+            </button>
+          </div>
           <div class="hero-balance" id="heroBalance">NT$0</div>
           <div class="hero-stats">
             <div class="stat-item">
@@ -715,6 +927,7 @@
             </div>
           </div>
         </div>
+
         <div id="txListContainer"></div>
       </section>
 
@@ -869,6 +1082,22 @@
       </div>
     </nav>
 
+    <!-- 年份與月份快速選擇彈窗 -->
+    <div class="overlay center-modal" id="monthJumpOverlay" style="z-index: 55;">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="year-nav">
+          <button type="button" class="icon-btn" id="jumpPrevYear" aria-label="上一年">&lt;</button>
+          <strong id="jumpYearLabel">2026 年</strong>
+          <button type="button" class="icon-btn" id="jumpNextYear" aria-label="下一年">&gt;</button>
+        </div>
+        <div class="month-grid" id="monthGrid"></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <button type="button" class="primary-btn" id="jumpTodayBtn" style="flex:1;">回到本月</button>
+          <button type="button" class="icon-btn" id="closeMonthJumpBtn" style="border-radius:12px;width:auto;padding:0 14px;font-size:13px;font-weight:700;">關閉</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 記帳輸入抽屜 -->
     <div class="overlay" id="drawerOverlay">
       <div class="drawer" onclick="event.stopPropagation()">
@@ -1003,6 +1232,7 @@
     const CATEGORY_KEY = 'mobile_expense_categories_v1';
     const CURRENCY_KEY = 'mobile_expense_currencies_v1';
     const THEME_KEY = 'mobile_expense_theme_v1';
+    const PRIVACY_KEY = 'mobile_expense_privacy_v1';
 
     const DEFAULT_CATEGORIES = {
       expense: [
@@ -1038,8 +1268,11 @@
     let categories = JSON.parse(localStorage.getItem(CATEGORY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
     let currencies = JSON.parse(localStorage.getItem(CURRENCY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CURRENCIES));
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let hideSummary = localStorage.getItem(PRIVACY_KEY) === 'true';
 
     let viewDate = new Date();
+    let jumpPickerYear = viewDate.getFullYear();
+    let searchQuery = '';
     let currentType = 'expense';
     let selectedCatId = categories.expense[0]?.id || 'food';
     let selectedCurrency = 'TWD';
@@ -1047,7 +1280,6 @@
     let exprStr = '0';
     let editingId = null;
 
-    // 分類管理狀態
     let manageType = 'expense';
     let pickedEmoji = EMOJI_PRESETS[0];
     let pickedColor = COLOR_PRESETS[0];
@@ -1086,6 +1318,20 @@
       applyTheme(next);
     });
 
+    // 隱私遮罩按鈕狀態同步
+    function syncPrivacyIcons() {
+      document.getElementById('iconEyeOpen').style.display = hideSummary ? 'none' : 'block';
+      document.getElementById('iconEyeClosed').style.display = hideSummary ? 'block' : 'none';
+    }
+    syncPrivacyIcons();
+
+    document.getElementById('togglePrivacyBtn').addEventListener('click', () => {
+      hideSummary = !hideSummary;
+      localStorage.setItem(PRIVACY_KEY, String(hideSummary));
+      syncPrivacyIcons();
+      renderAll();
+    });
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -1102,7 +1348,6 @@
       return symbol + rounded.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
     }
 
-    // 取得單筆紀錄的折合台幣金額（相容舊版無 twdAmount 欄位之資料）
     function getTxTwdAmount(t) {
       if (typeof t.twdAmount === 'number' && !isNaN(t.twdAmount)) return t.twdAmount;
       const rate = typeof t.rate === 'number' ? t.rate : 1;
@@ -1170,7 +1415,31 @@
       }
     }
 
-    // 渲染主畫面（明細顯示原幣別，總計與小計以台幣計算）
+    function buildTxItemHtml(t) {
+      const cat = getCategoryMeta(t.type, t.category, t.categoryName || '已移除分類');
+      const curCode = t.currency || 'TWD';
+      const curMeta = getCurrencyMeta(curCode, t.currencySymbol || 'NT$');
+      const symbol = t.currencySymbol || curMeta.symbol;
+      const twdVal = getTxTwdAmount(t);
+      const isForeign = curCode !== 'TWD';
+
+      return `
+        <div class="tx-item" onclick="openEditTx(${t.id})">
+          <div class="tx-left">
+            <div class="tx-cat-icon">${cat.icon}</div>
+            <div class="tx-info">
+              <div class="tx-title">${escapeHtml(cat.name)}</div>
+              ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount ${t.type}">${t.type === 'expense' ? '-' : '+'}${formatMoney(t.amount, symbol)}</div>
+            ${isForeign ? `<div class="tx-twd-sub">≈ NT$${twdVal.toLocaleString('zh-TW')}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function renderAll() {
       const y = viewDate.getFullYear();
       const m = viewDate.getMonth() + 1;
@@ -1189,60 +1458,88 @@
         else incomeTwd += twd;
       });
 
-      document.getElementById('heroExpense').textContent = formatMoney(expenseTwd, 'NT$');
-      document.getElementById('heroIncome').textContent = formatMoney(incomeTwd, 'NT$');
-      document.getElementById('heroBalance').textContent = formatMoney(incomeTwd - expenseTwd, 'NT$');
+      if (hideSummary) {
+        document.getElementById('heroExpense').textContent = '$******';
+        document.getElementById('heroIncome').textContent = '$******';
+        document.getElementById('heroBalance').textContent = '$*******';
+      } else {
+        document.getElementById('heroExpense').textContent = formatMoney(expenseTwd, 'NT$');
+        document.getElementById('heroIncome').textContent = formatMoney(incomeTwd, 'NT$');
+        document.getElementById('heroBalance').textContent = formatMoney(incomeTwd - expenseTwd, 'NT$');
+      }
 
       const container = document.getElementById('txListContainer');
-      if (monthTx.length === 0) {
-        container.innerHTML = `<div class="empty-state">本月尚無紀錄<br>點擊下方「+ 記一筆」開始記帳</div>`;
-      } else {
-        const grouped = {};
-        monthTx.forEach(t => {
-          if (!grouped[t.date]) grouped[t.date] = [];
-          grouped[t.date].push(t);
-        });
+      const kw = searchQuery.trim().toLowerCase();
 
-        container.innerHTML = Object.keys(grouped).map(date => {
-          const items = grouped[date];
-          const daySumTwd = items.reduce((acc, cur) => {
-            const twd = getTxTwdAmount(cur);
-            return acc + (cur.type === 'expense' ? -twd : twd);
-          }, 0);
+      if (kw) {
+        const matched = transactions
+          .filter(t => {
+            const cat = getCategoryMeta(t.type, t.category, t.categoryName || '');
+            const noteMatch = (t.note || '').toLowerCase().includes(kw);
+            const catMatch = cat.name.toLowerCase().includes(kw);
+            const dateMatch = t.date.includes(kw);
+            const amtMatch = String(t.amount).includes(kw);
+            return noteMatch || catMatch || dateMatch || amtMatch;
+          })
+          .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
-          const rows = items.map(t => {
-            const cat = getCategoryMeta(t.type, t.category, t.categoryName || '已移除分類');
-            const curCode = t.currency || 'TWD';
-            const curMeta = getCurrencyMeta(curCode, t.currencySymbol || 'NT$');
-            const symbol = t.currencySymbol || curMeta.symbol;
-            const twdVal = getTxTwdAmount(t);
-            const isForeign = curCode !== 'TWD';
+        if (matched.length === 0) {
+          container.innerHTML = `<div class="empty-state">在所有月份中找不到「${escapeHtml(searchQuery)}」相關紀錄</div>`;
+        } else {
+          const totalMatchTwd = matched.reduce((acc, cur) => acc + (cur.type === 'expense' ? -getTxTwdAmount(cur) : getTxTwdAmount(cur)), 0);
+          const grouped = {};
+          matched.forEach(t => {
+            if (!grouped[t.date]) grouped[t.date] = [];
+            grouped[t.date].push(t);
+          });
 
+          const bannerHtml = `
+            <div class="search-banner">
+              <span>🔍 全歷史搜尋到 ${matched.length} 筆結果</span>
+              <span>合計 ${totalMatchTwd >= 0 ? '+' : ''}NT$${Math.round(totalMatchTwd).toLocaleString('zh-TW')}</span>
+            </div>
+          `;
+
+          container.innerHTML = bannerHtml + Object.keys(grouped).map(date => {
+            const items = grouped[date];
+            const rows = items.map(buildTxItemHtml).join('');
             return `
-              <div class="tx-item" onclick="openEditTx(${t.id})">
-                <div class="tx-left">
-                  <div class="tx-cat-icon">${cat.icon}</div>
-                  <div class="tx-info">
-                    <div class="tx-title">${escapeHtml(cat.name)}</div>
-                    ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
-                  </div>
-                </div>
-                <div class="tx-right">
-                  <div class="tx-amount ${t.type}">${t.type === 'expense' ? '-' : '+'}${formatMoney(t.amount, symbol)}</div>
-                  ${isForeign ? `<div class="tx-twd-sub">≈ NT$${twdVal.toLocaleString('zh-TW')}</div>` : ''}
-                </div>
+              <div class="section-title">
+                <span>📅 ${date}</span>
+                <span>${items.length} 筆</span>
               </div>
+              <div class="tx-group">${rows}</div>
             `;
           }).join('');
+        }
+      } else {
+        if (monthTx.length === 0) {
+          container.innerHTML = `<div class="empty-state">本月尚無紀錄<br>點擊下方「+ 記一筆」開始記帳</div>`;
+        } else {
+          const grouped = {};
+          monthTx.forEach(t => {
+            if (!grouped[t.date]) grouped[t.date] = [];
+            grouped[t.date].push(t);
+          });
 
-          return `
-            <div class="section-title">
-              <span>${date}</span>
-              <span>${daySumTwd >= 0 ? '+' : ''}NT$${Math.round(daySumTwd).toLocaleString('zh-TW')}</span>
-            </div>
-            <div class="tx-group">${rows}</div>
-          `;
-        }).join('');
+          container.innerHTML = Object.keys(grouped).map(date => {
+            const items = grouped[date];
+            const daySumTwd = items.reduce((acc, cur) => {
+              const twd = getTxTwdAmount(cur);
+              return acc + (cur.type === 'expense' ? -twd : twd);
+            }, 0);
+
+            const rows = items.map(buildTxItemHtml).join('');
+
+            return `
+              <div class="section-title">
+                <span>${date}</span>
+                <span>${daySumTwd >= 0 ? '+' : ''}NT$${Math.round(daySumTwd).toLocaleString('zh-TW')}</span>
+              </div>
+              <div class="tx-group">${rows}</div>
+            `;
+          }).join('');
+        }
       }
 
       if (document.getElementById('page-chart').classList.contains('active')) {
@@ -1250,7 +1547,61 @@
       }
     }
 
-    // 繪製消費分析環形圖（統一以台幣加總）
+    // 右上角放大鏡搜尋控制
+    const toggleSearchBtn = document.getElementById('toggleSearchBtn');
+    const searchDrawerBar = document.getElementById('searchDrawerBar');
+    const searchInputEl = document.getElementById('searchInput');
+    const searchClearEl = document.getElementById('searchClearBtn');
+    const closeSearchBtn = document.getElementById('closeSearchBtn');
+
+    function switchToListTab() {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelector('.nav-tab[data-target="page-list"]').classList.add('active');
+      document.getElementById('page-list').classList.add('active');
+    }
+
+    function openSearchBar() {
+      switchToListTab();
+      searchDrawerBar.classList.add('open');
+      toggleSearchBtn.classList.add('active');
+      setTimeout(() => searchInputEl.focus(), 50);
+    }
+
+    function closeSearchBar() {
+      searchDrawerBar.classList.remove('open');
+      toggleSearchBtn.classList.remove('active');
+      searchQuery = '';
+      searchInputEl.value = '';
+      searchClearEl.classList.remove('show');
+      renderAll();
+    }
+
+    toggleSearchBtn.addEventListener('click', () => {
+      if (searchDrawerBar.classList.contains('open')) {
+        closeSearchBar();
+      } else {
+        openSearchBar();
+      }
+    });
+
+    closeSearchBtn.addEventListener('click', closeSearchBar);
+
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      searchClearEl.classList.toggle('show', searchQuery.length > 0);
+      renderAll();
+    });
+
+    searchClearEl.addEventListener('click', () => {
+      searchQuery = '';
+      searchInputEl.value = '';
+      searchClearEl.classList.remove('show');
+      searchInputEl.focus();
+      renderAll();
+    });
+
+    // 繪製消費分析環形圖
     function renderChart() {
       const monthPrefix = getMonthKey(viewDate);
       const expenses = transactions.filter(t => t.date.startsWith(monthPrefix) && t.type === 'expense');
@@ -1326,7 +1677,7 @@
       });
     });
 
-    // 月份切換
+    // 月份左右微調切換
     document.getElementById('prevMonth').addEventListener('click', () => {
       viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
       renderAll();
@@ -1334,6 +1685,56 @@
     document.getElementById('nextMonth').addEventListener('click', () => {
       viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
       renderAll();
+    });
+
+    // 年份與月份快速直達彈窗
+    function renderMonthJumpGrid() {
+      document.getElementById('jumpYearLabel').textContent = `${jumpPickerYear} 年`;
+      const activeY = viewDate.getFullYear();
+      const activeM = viewDate.getMonth() + 1;
+
+      document.getElementById('monthGrid').innerHTML = Array.from({ length: 12 }, (_, idx) => {
+        const m = idx + 1;
+        const isSelected = jumpPickerYear === activeY && m === activeM;
+        return `<button type="button" class="month-cell ${isSelected ? 'selected' : ''}" onclick="selectJumpMonth(${m})">${m}月</button>`;
+      }).join('');
+    }
+
+    window.selectJumpMonth = function(m) {
+      viewDate = new Date(jumpPickerYear, m - 1, 1);
+      document.getElementById('monthJumpOverlay').classList.remove('open');
+      renderAll();
+    };
+
+    document.getElementById('openMonthJumpBtn').addEventListener('click', () => {
+      jumpPickerYear = viewDate.getFullYear();
+      renderMonthJumpGrid();
+      document.getElementById('monthJumpOverlay').classList.add('open');
+    });
+
+    document.getElementById('jumpPrevYear').addEventListener('click', () => {
+      jumpPickerYear -= 1;
+      renderMonthJumpGrid();
+    });
+
+    document.getElementById('jumpNextYear').addEventListener('click', () => {
+      jumpPickerYear += 1;
+      renderMonthJumpGrid();
+    });
+
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      const now = new Date();
+      viewDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      document.getElementById('monthJumpOverlay').classList.remove('open');
+      renderAll();
+    });
+
+    document.getElementById('closeMonthJumpBtn').addEventListener('click', () => {
+      document.getElementById('monthJumpOverlay').classList.remove('open');
+    });
+
+    document.getElementById('monthJumpOverlay').addEventListener('click', () => {
+      document.getElementById('monthJumpOverlay').classList.remove('open');
     });
 
     // 記帳抽屜與幣別選單渲染
@@ -1491,8 +1892,8 @@
         exprStr = String(res);
       } else if (key === 'SAVE') {
         const val = evaluateExpression(exprStr);
-        if (isNaN(val) || val <= 0) {
-          showToast('請輸入大於 0 的有效金額');
+        if (isNaN(val) || val < 0) {
+          showToast('請輸入有效的金額');
           return;
         }
         if (selectedCurrency !== 'TWD' && (!currentRate || currentRate <= 0)) {
@@ -1505,7 +1906,7 @@
         const catMeta = getCategoryMeta(currentType, selectedCatId);
         const curMeta = getCurrencyMeta(selectedCurrency);
         const rateUsed = selectedCurrency === 'TWD' ? 1 : currentRate;
-        const twdAmount = Math.round(val * rateUsed);
+        const twdAmount = Math.round(val * rateUsed * 100) / 100;
 
         const recordPayload = {
           id: editingId !== null ? editingId : Date.now(),
