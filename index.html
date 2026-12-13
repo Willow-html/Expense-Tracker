@@ -6,7 +6,7 @@
   <meta name="theme-color" id="metaThemeColor" content="#F4F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>極簡手機記帳本</title>
+  <title>極簡記帳本</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <style>
@@ -57,11 +57,11 @@
       --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
 
-    /* 四段字體大小倍率（小 = 預設 1.0） */
-    html[data-font-size="sm"] { --font-scale: 1; }
-    html[data-font-size="md"] { --font-scale: 1.08; }
-    html[data-font-size="lg"] { --font-scale: 1.16; }
-    html[data-font-size="xl"] { --font-scale: 1.25; }
+    /* 四段字體大小倍率（小 = 預設 1.08） */
+    html[data-font-size="sm"] { --font-scale: 1.08; }
+    html[data-font-size="md"] { --font-scale: 1.16; }
+    html[data-font-size="lg"] { --font-scale: 1.25; }
+    html[data-font-size="xl"] { --font-scale: 1.32; }
 
     * {
       box-sizing: border-box;
@@ -851,6 +851,17 @@
     }
     .type-btn.active { background: var(--accent); color: var(--accent-text); }
 
+    .continuous-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     /* 金額與多幣別顯示區 */
     .amount-display {
       background: var(--bg-card);
@@ -994,6 +1005,8 @@
       cursor: pointer;
       display: grid;
       place-items: center;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .key-btn:active { background: var(--key-active); }
 
@@ -1008,6 +1021,11 @@
       color: var(--accent-text);
       border: none;
       font-size: 15px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .key-save.holding {
+      transform: scale(0.93);
+      opacity: 0.85;
     }
 
     /* 管理抽屜共用樣式 */
@@ -1481,7 +1499,8 @@
             <button class="type-btn active" data-type="expense">支出</button>
             <button class="type-btn" data-type="income">收入</button>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="continuous-hint">長按儲存可連續記帳</span>
             <button class="danger-btn" id="btnDeleteTx" style="display:none;">刪除</button>
             <button class="icon-btn" id="closeDrawerBtn" aria-label="關閉">✕</button>
           </div>
@@ -1538,7 +1557,7 @@
           <button class="key-btn" data-key="00">00</button>
           <button class="key-btn" data-key="0">0</button>
           <button class="key-btn" data-key=".">.</button>
-          <button class="key-btn key-save" data-key="SAVE">儲存</button>
+          <button class="key-btn key-save" id="btnSaveTx" data-key="SAVE">儲存</button>
         </div>
       </div>
     </div>
@@ -2741,6 +2760,103 @@
       }
     });
 
+    // ================= 儲存與長按連續記帳邏輯 =================
+    function commitTransaction(keepOpen = false) {
+      const val = evaluateExpression(exprStr);
+      if (isNaN(val) || val < 0) {
+        showToast('請輸入有效的金額');
+        return;
+      }
+      if (selectedCurrency !== 'TWD' && (!currentRate || currentRate <= 0)) {
+        showToast('請輸入有效的匯率');
+        return;
+      }
+
+      const dateVal = document.getElementById('txDate').value;
+      const noteVal = document.getElementById('txNote').value.trim();
+      const catMeta = getCategoryMeta(currentType, selectedCatId);
+      const curMeta = getCurrencyMeta(selectedCurrency);
+      const rateUsed = selectedCurrency === 'TWD' ? 1 : currentRate;
+      const twdAmount = Math.round(val * rateUsed * 100) / 100;
+
+      const recordPayload = {
+        id: editingId !== null ? editingId : Date.now(),
+        type: currentType,
+        category: selectedCatId,
+        categoryName: catMeta.name,
+        amount: val,
+        currency: selectedCurrency,
+        currencySymbol: curMeta.symbol,
+        rate: rateUsed,
+        twdAmount: twdAmount,
+        date: dateVal,
+        note: noteVal
+      };
+
+      const wasEditing = editingId !== null;
+      if (wasEditing) {
+        const idx = transactions.findIndex(t => t.id === editingId);
+        if (idx !== -1) transactions[idx] = recordPayload;
+      } else {
+        transactions.push(recordPayload);
+      }
+
+      saveStorage();
+      viewDate = new Date(dateVal + 'T00:00:00');
+      renderAll();
+      scheduleAutoCloudSync();
+
+      if (keepOpen) {
+        // 長按連續記帳：保持抽屜開啟，重置金額與備註，保留分類、幣別與日期以利下一筆
+        editingId = null;
+        exprStr = '0';
+        document.getElementById('txNote').value = '';
+        document.getElementById('btnDeleteTx').style.display = 'none';
+        updateAmountDisplay();
+        if (navigator.vibrate) navigator.vibrate(25);
+        showToast(wasEditing ? '已更新，請繼續輸入下一筆' : '已記錄，請繼續輸入下一筆');
+      } else {
+        document.getElementById('drawerOverlay').classList.remove('open');
+        showToast(wasEditing ? '已更新紀錄' : '已新增記帳');
+      }
+    }
+
+    const btnSaveTx = document.getElementById('btnSaveTx');
+    let saveHoldTimer = null;
+    let suppressNextSaveClick = false;
+
+    function startSaveHold() {
+      clearTimeout(saveHoldTimer);
+      suppressNextSaveClick = false;
+      btnSaveTx.classList.add('holding');
+      saveHoldTimer = setTimeout(() => {
+        saveHoldTimer = null;
+        suppressNextSaveClick = true;
+        btnSaveTx.classList.remove('holding');
+        commitTransaction(true);
+      }, 450);
+    }
+
+    function cancelSaveHold() {
+      clearTimeout(saveHoldTimer);
+      saveHoldTimer = null;
+      btnSaveTx.classList.remove('holding');
+    }
+
+    btnSaveTx.addEventListener('touchstart', () => {
+      startSaveHold();
+    }, { passive: true });
+    btnSaveTx.addEventListener('touchend', cancelSaveHold);
+    btnSaveTx.addEventListener('touchcancel', cancelSaveHold);
+    btnSaveTx.addEventListener('touchmove', cancelSaveHold, { passive: true });
+
+    btnSaveTx.addEventListener('mousedown', (e) => {
+      if (e.button === 0) startSaveHold();
+    });
+    btnSaveTx.addEventListener('mouseup', cancelSaveHold);
+    btnSaveTx.addEventListener('mouseleave', cancelSaveHold);
+    btnSaveTx.addEventListener('contextmenu', (e) => e.preventDefault());
+
     // 四則運算計算機鍵盤邏輯
     document.getElementById('keypad').addEventListener('click', (e) => {
       const btn = e.target.closest('.key-btn');
@@ -2761,52 +2877,11 @@
         }
         exprStr = String(res);
       } else if (key === 'SAVE') {
-        const val = evaluateExpression(exprStr);
-        if (isNaN(val) || val < 0) {
-          showToast('請輸入有效的金額');
+        if (suppressNextSaveClick) {
+          suppressNextSaveClick = false;
           return;
         }
-        if (selectedCurrency !== 'TWD' && (!currentRate || currentRate <= 0)) {
-          showToast('請輸入有效的匯率');
-          return;
-        }
-
-        const dateVal = document.getElementById('txDate').value;
-        const noteVal = document.getElementById('txNote').value.trim();
-        const catMeta = getCategoryMeta(currentType, selectedCatId);
-        const curMeta = getCurrencyMeta(selectedCurrency);
-        const rateUsed = selectedCurrency === 'TWD' ? 1 : currentRate;
-        const twdAmount = Math.round(val * rateUsed * 100) / 100;
-
-        const recordPayload = {
-          id: editingId !== null ? editingId : Date.now(),
-          type: currentType,
-          category: selectedCatId,
-          categoryName: catMeta.name,
-          amount: val,
-          currency: selectedCurrency,
-          currencySymbol: curMeta.symbol,
-          rate: rateUsed,
-          twdAmount: twdAmount,
-          date: dateVal,
-          note: noteVal
-        };
-
-        let statusMsg = '已新增記帳';
-        if (editingId !== null) {
-          const idx = transactions.findIndex(t => t.id === editingId);
-          if (idx !== -1) transactions[idx] = recordPayload;
-          statusMsg = '已更新紀錄';
-        } else {
-          transactions.push(recordPayload);
-        }
-
-        saveStorage();
-        viewDate = new Date(dateVal + 'T00:00:00');
-        document.getElementById('drawerOverlay').classList.remove('open');
-        renderAll();
-        scheduleAutoCloudSync();
-        showToast(statusMsg);
+        commitTransaction(false);
         return;
       } else if (operators.includes(key)) {
         const lastChar = exprStr.slice(-1);
