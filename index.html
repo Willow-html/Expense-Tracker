@@ -1100,7 +1100,7 @@
       border-color: var(--accent);
     }
 
-	.drawer {
+    .drawer {
       width: 100%;
       max-width: 480px;
       background: var(--bg-app);
@@ -1899,7 +1899,7 @@
         <!-- 分頁 4：設定與備份 -->
         <section id="page-backup" class="tab-page">
           <div class="backup-grid">
-            <!-- Google 試算表雲端自動同步卡片 -->
+            <!-- Google 試算表雲端雙向智慧同步卡片 -->
             <div class="cloud-card">
               <div class="cloud-header">
                 <div class="action-left">
@@ -1909,7 +1909,7 @@
                     </svg>
                   </div>
                   <div class="action-text">
-                    <strong>Google 試算表雲端同步</strong>
+                    <strong>Google 試算表雙向同步</strong>
                     <span id="cloudSyncStatus">尚未設定 Apps Script 網址</span>
                   </div>
                 </div>
@@ -1922,8 +1922,8 @@
               <input type="url" id="gsheetUrlInput" class="meta-input" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
 
               <div class="cloud-actions">
-                <button type="button" class="primary-btn" id="btnPushCloud">立即同步至試算表</button>
-                <button type="button" class="secondary-btn" id="btnPullCloud">從試算表還原資料</button>
+                <button type="button" class="primary-btn" id="btnPushCloud">立即上傳至雲端</button>
+                <button type="button" class="secondary-btn" id="btnPullCloud">立即雙向合併</button>
               </div>
             </div>
 
@@ -2002,7 +2002,7 @@
               </div>
             </div>
 
-			<button class="action-card" id="btnOpenCurrencyManager">
+            <button class="action-card" id="btnOpenCurrencyManager">
               <div class="action-left">
                 <div class="action-badge">
                   <span style="font-size:18px;font-weight:800;">💱</span>
@@ -2377,6 +2377,7 @@
 
   <script>
     const STORAGE_KEY = 'mobile_expense_tracker_v1';
+    const DELETED_TX_KEY = 'mobile_expense_deleted_ids_v1';
     const CATEGORY_KEY = 'mobile_expense_categories_v1';
     const CURRENCY_KEY = 'mobile_expense_currencies_v1';
     const WALLET_KEY = 'mobile_expense_wallets_v1';
@@ -2388,7 +2389,7 @@
     const BACKUP_REMINDER_MONTHS_KEY = 'mobile_expense_backup_reminder_months_v1';
     const BACKUP_REMINDER_LAST_YM_KEY = 'mobile_expense_backup_reminder_last_ym_v1';
 
-    // Google 試算表同步設定
+    // Google 試算表雙向同步設定
     const GSHEET_URL_KEY = 'mobile_expense_gsheet_url_v1';
     const GSHEET_AUTO_KEY = 'mobile_expense_gsheet_auto_v1';
     const GSHEET_LAST_SYNC_KEY = 'mobile_expense_gsheet_lastsync_v1';
@@ -2436,6 +2437,7 @@
     let currencies = JSON.parse(localStorage.getItem(CURRENCY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CURRENCIES));
     let wallets = JSON.parse(localStorage.getItem(WALLET_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_WALLETS));
     let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let deletedIds = JSON.parse(localStorage.getItem(DELETED_TX_KEY) || '[]');
     let hideSummary = localStorage.getItem(PRIVACY_KEY) === 'true';
 
     let backupReminderMonths = parseInt(localStorage.getItem(BACKUP_REMINDER_MONTHS_KEY) || '0', 10);
@@ -2448,6 +2450,10 @@
     let gsheetAuto = localStorage.getItem(GSHEET_AUTO_KEY) === 'true';
     let gsheetLastSync = localStorage.getItem(GSHEET_LAST_SYNC_KEY) || '';
     let syncTimer = null;
+
+    // 雙向同步控制鎖與本地優先保護旗標
+    let isCloudSyncing = false;
+    let hasPendingLocalPush = false;
 
     let viewDate = new Date();
     let jumpPickerYear = viewDate.getFullYear();
@@ -2490,6 +2496,7 @@
 
     function saveStorage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+      localStorage.setItem(DELETED_TX_KEY, JSON.stringify(deletedIds.slice(-500)));
     }
 
     function getTodayIso() {
@@ -2499,8 +2506,9 @@
 
     function buildBackupPayload() {
       return {
-        version: 4,
+        version: 5,
         transactions,
+        deletedIds: deletedIds.slice(-500),
         categories,
         currencies,
         wallets
@@ -2582,7 +2590,7 @@
       exportTransactionsCsv();
     });
 
-    // ================= Google 試算表雲端同步邏輯 =================
+    // ================= Google 試算表雙向智慧同步邏輯 =================
     function syncCloudUI() {
       const urlInput = document.getElementById('gsheetUrlInput');
       const sw = document.getElementById('cloudSyncSwitch');
@@ -2594,7 +2602,7 @@
       if (!gsheetUrl) {
         statusEl.textContent = '尚未設定 Apps Script 網址';
       } else if (gsheetAuto) {
-        statusEl.textContent = gsheetLastSync ? `自動同步已開啟 · 上次：${gsheetLastSync}` : '自動同步已開啟（異動時背景上傳）';
+        statusEl.textContent = gsheetLastSync ? `雙向自動同步已開啟 · 上次：${gsheetLastSync}` : '雙向自動同步已開啟（多裝置自動合併）';
       } else {
         statusEl.textContent = gsheetLastSync ? `已連線（手動模式）· 上次：${gsheetLastSync}` : '已填寫網址（目前為手動同步）';
       }
@@ -2610,6 +2618,9 @@
       }
       syncCloudUI();
       showToast('已儲存 Google 試算表網址');
+      if (gsheetAuto && gsheetUrl) {
+        pullFromGoogleSheet(true);
+      }
     });
 
     document.getElementById('cloudSyncSwitch').addEventListener('change', (e) => {
@@ -2621,7 +2632,15 @@
       gsheetAuto = e.target.checked;
       localStorage.setItem(GSHEET_AUTO_KEY, String(gsheetAuto));
       syncCloudUI();
-      showToast(gsheetAuto ? '已開啟雲端自動同步' : '已關閉自動同步');
+      if (gsheetAuto) {
+        showToast('已開啟雙向自動同步，正在與雲端合併...');
+        hasPendingLocalPush = true;
+        pullFromGoogleSheet(true);
+      } else {
+        clearTimeout(syncTimer);
+        hasPendingLocalPush = false;
+        showToast('已關閉自動同步');
+      }
     });
 
     async function pushToGoogleSheet(silent = false) {
@@ -2629,11 +2648,9 @@
         if (!silent) showToast('請先輸入 Apps Script 網址');
         return;
       }
-      if (!silent) {
-        if (!confirm(`確定要將目前本機共 ${transactions.length} 筆紀錄同步至 Google 試算表嗎？\n（將會覆蓋試算表內的雲端備份）`)) {
-          return;
-        }
-      }
+      if (isCloudSyncing) return;
+      isCloudSyncing = true;
+
       const btnPush = document.getElementById('btnPushCloud');
       btnPush.disabled = true;
       if (!silent) btnPush.textContent = '同步上傳中...';
@@ -2646,73 +2663,171 @@
         });
         const data = await res.json();
         if (data.status === 'ok') {
+          hasPendingLocalPush = false;
           const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
           gsheetLastSync = `${getTodayIso()} ${nowStr}`;
           localStorage.setItem(GSHEET_LAST_SYNC_KEY, gsheetLastSync);
           syncCloudUI();
-          if (!silent) showToast(`雲端同步成功（共 ${data.count} 筆）`);
+          if (!silent) showToast(`雲端上傳成功（共 ${data.count} 筆）`);
         } else {
           throw new Error(data.message || '同步失敗');
         }
       } catch (err) {
         if (!silent) showToast('雲端同步失敗，請檢查網址與部署權限');
       } finally {
+        isCloudSyncing = false;
         btnPush.disabled = false;
-        btnPush.textContent = '立即同步至試算表';
+        btnPush.textContent = '立即上傳至雲端';
       }
     }
 
     function scheduleAutoCloudSync() {
       if (!gsheetAuto || !gsheetUrl) return;
+      hasPendingLocalPush = true;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
         pushToGoogleSheet(true);
-      }, 1200);
+      }, 1000);
     }
 
-    async function pullFromGoogleSheet() {
-      if (!gsheetUrl) return showToast('請先輸入 Apps Script 網址');
-      if (!confirm('確定要從 Google 試算表拉取資料並覆蓋目前裝置上的紀錄嗎？')) return;
+    async function pullFromGoogleSheet(silent = false) {
+      if (!gsheetUrl) {
+        if (!silent) showToast('請先輸入 Apps Script 網址');
+        return;
+      }
+
+      // 本地優先保護：若本機有尚未上傳的修改，先強制上傳再拉取
+      if (hasPendingLocalPush && !isCloudSyncing) {
+        clearTimeout(syncTimer);
+        await pushToGoogleSheet(true);
+      }
+
+      if (isCloudSyncing) return;
+      isCloudSyncing = true;
 
       const btnPull = document.getElementById('btnPullCloud');
       btnPull.disabled = true;
-      btnPull.textContent = '讀取雲端中...';
+      if (!silent) btnPull.textContent = '雙向合併中...';
 
       try {
-        const res = await fetch(gsheetUrl);
+        const res = await fetch(`${gsheetUrl}?t=${Date.now()}`);
         const parsed = await res.json();
+
         if (parsed.status === 'empty') {
-          showToast('Google 試算表內尚無備份資料');
-        } else if (parsed && Array.isArray(parsed.transactions)) {
-          transactions = parsed.transactions;
-          if (parsed.categories) {
-            categories = parsed.categories;
-            saveCategories();
-          }
-          if (parsed.currencies) {
-            currencies = parsed.currencies;
-            saveCurrencies();
-          }
-          if (Array.isArray(parsed.wallets)) {
-            wallets = parsed.wallets;
-            saveWallets();
-          }
-          saveStorage();
-          renderAll();
-          showToast(`成功從雲端還原 ${transactions.length} 筆紀錄`);
-        } else {
+          if (!silent) showToast('Google 試算表內尚無備份資料');
+          return;
+        }
+        if (!parsed || !Array.isArray(parsed.transactions)) {
           throw new Error('回傳格式錯誤');
         }
+
+        let hasAnyChange = false;
+
+        // 1. 合併兩邊的刪除黑名單（墓碑機制）
+        const cloudDeleted = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
+        const combinedDeletedSet = new Set([...deletedIds, ...cloudDeleted]);
+        deletedIds = Array.from(combinedDeletedSet).slice(-500);
+
+        // 2. 建立本機明細 Map（並移除已被另一台裝置刪除的項目）
+        const mergedMap = new Map();
+        transactions.forEach(t => {
+          if (combinedDeletedSet.has(t.id)) {
+            hasAnyChange = true;
+          } else {
+            mergedMap.set(t.id, t);
+          }
+        });
+
+        // 3. 逐筆比對雲端明細（補入新增項目，或更新時間戳較新的修改）
+        let updatedCount = 0;
+        parsed.transactions.forEach(incoming => {
+          if (!incoming || typeof incoming !== 'object') return;
+          if (combinedDeletedSet.has(incoming.id)) return;
+
+          const local = mergedMap.get(incoming.id);
+          const inTime = Number(incoming.updatedAt) || Number(incoming.id) || 0;
+          const locTime = local ? (Number(local.updatedAt) || Number(local.id) || 0) : -1;
+
+          if (!local) {
+            mergedMap.set(incoming.id, incoming);
+            updatedCount++;
+            hasAnyChange = true;
+          } else if (inTime > locTime && JSON.stringify(incoming) !== JSON.stringify(local)) {
+            mergedMap.set(incoming.id, incoming);
+            updatedCount++;
+            hasAnyChange = true;
+          }
+        });
+
+        const hadLocalOnlyItems = mergedMap.size > parsed.transactions.length;
+        transactions = Array.from(mergedMap.values());
+
+        // 4. 合併分類、幣別與產品卡片（補入雲端有但本機沒有的新項目）
+        ['expense', 'income'].forEach(typeKey => {
+          if (parsed.categories && Array.isArray(parsed.categories[typeKey])) {
+            const localIds = new Set((categories[typeKey] || []).map(c => c.id));
+            parsed.categories[typeKey].forEach(c => {
+              if (!localIds.has(c.id)) {
+                categories[typeKey].push(c);
+                hasAnyChange = true;
+              }
+            });
+          }
+        });
+        if (Array.isArray(parsed.currencies)) {
+          const localCodes = new Set(currencies.map(c => c.code));
+          parsed.currencies.forEach(c => {
+            if (!localCodes.has(c.code)) {
+              currencies.push(c);
+              hasAnyChange = true;
+            }
+          });
+        }
+        if (Array.isArray(parsed.wallets)) {
+          const localWIds = new Set(wallets.map(w => w.id));
+          parsed.wallets.forEach(w => {
+            if (!localWIds.has(w.id)) {
+              wallets.push(w);
+              hasAnyChange = true;
+            }
+          });
+        }
+
+        saveCategories();
+        saveCurrencies();
+        saveWallets();
+        saveStorage();
+
+        if (hasAnyChange || !silent) {
+          renderAll();
+        }
+
+        const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+        gsheetLastSync = `${getTodayIso()} ${nowStr}`;
+        localStorage.setItem(GSHEET_LAST_SYNC_KEY, gsheetLastSync);
+        syncCloudUI();
+
+        if (!silent) {
+          showToast(`雙向同步完成（新增/更新 ${updatedCount} 筆）`);
+        } else if (updatedCount > 0) {
+          showToast(`已從雲端同步 ${updatedCount} 筆新紀錄`);
+        }
+
+        // 若合併後本機有比雲端更新的資料，順手回推一份最新快照給雲端
+        if (hadLocalOnlyItems && gsheetAuto) {
+          setTimeout(() => pushToGoogleSheet(true), 500);
+        }
       } catch (err) {
-        showToast('雲端讀取失敗，請確認部署權限設為「所有人」');
+        if (!silent) showToast('雲端讀取失敗，請確認部署權限設為「所有人」');
       } finally {
+        isCloudSyncing = false;
         btnPull.disabled = false;
-        btnPull.textContent = '從試算表還原資料';
+        btnPull.textContent = '立即雙向合併';
       }
     }
 
     document.getElementById('btnPushCloud').addEventListener('click', () => pushToGoogleSheet(false));
-    document.getElementById('btnPullCloud').addEventListener('click', pullFromGoogleSheet);
+    document.getElementById('btnPullCloud').addEventListener('click', () => pullFromGoogleSheet(false));
 
     // ================= 主題、字體大小與隱私遮罩 =================
     function applyTheme(theme) {
@@ -3112,6 +3227,7 @@
           transactions.forEach(t => {
             if (t.type === 'expense' && t.walletId === editingWalletId) {
               t.walletName = name;
+              t.updatedAt = Date.now();
               txUpdated = true;
             }
           });
@@ -3195,11 +3311,13 @@
       if (targetIndex === -1) return;
 
       lastDeletedTx = transactions[targetIndex];
+      if (!deletedIds.includes(id)) deletedIds.push(id);
       transactions.splice(targetIndex, 1);
       saveStorage();
       openedSwipeItem = null;
       renderAll();
 
+      hasPendingLocalPush = true;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
         lastDeletedTx = null;
@@ -3209,6 +3327,7 @@
       showToast('已刪除紀錄', () => {
         if (!lastDeletedTx) return;
         clearTimeout(syncTimer);
+        deletedIds = deletedIds.filter(delId => delId !== lastDeletedTx.id);
         transactions.push(lastDeletedTx);
         lastDeletedTx = null;
         saveStorage();
@@ -4050,6 +4169,7 @@
 
     document.getElementById('btnDeleteTx').addEventListener('click', () => {
       if (editingId !== null) {
+        if (!deletedIds.includes(editingId)) deletedIds.push(editingId);
         transactions = transactions.filter(t => t.id !== editingId);
         saveStorage();
         document.getElementById('drawerOverlay').classList.remove('open');
@@ -4093,7 +4213,8 @@
         rate: rateUsed,
         twdAmount: twdAmount,
         date: dateVal,
-        note: noteVal
+        note: noteVal,
+        updatedAt: Date.now()
       };
 
       const wasEditing = editingId !== null;
@@ -4364,6 +4485,7 @@
           transactions.forEach(t => {
             if (t.type === manageType && t.category === editingCatId) {
               t.categoryName = name;
+              t.updatedAt = Date.now();
               txUpdated = true;
             }
           });
@@ -4553,10 +4675,25 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed)) {
-            transactions = parsed;
-          } else if (parsed && Array.isArray(parsed.transactions)) {
-            transactions = parsed.transactions;
+          const rawList = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.transactions))
+            ? parsed.transactions
+            : null;
+
+          if (!rawList) {
+            throw new Error('格式錯誤');
+          }
+
+          const existingMap = new Map(transactions.map(t => [t.id, t]));
+          rawList.forEach(item => {
+            if (!item || typeof item !== 'object') return;
+            deletedIds = deletedIds.filter(delId => delId !== item.id);
+            existingMap.set(item.id, { ...item, updatedAt: item.updatedAt || Date.now() });
+          });
+          transactions = Array.from(existingMap.values());
+
+          if (parsed && !Array.isArray(parsed)) {
             if (parsed.categories) {
               categories = parsed.categories;
               saveCategories();
@@ -4569,13 +4706,12 @@
               wallets = parsed.wallets;
               saveWallets();
             }
-          } else {
-            throw new Error('格式錯誤');
           }
+
           saveStorage();
           renderAll();
           scheduleAutoCloudSync();
-          showToast(`成功匯入 ${transactions.length} 筆紀錄`);
+          showToast(`成功匯入並合併 ${rawList.length} 筆紀錄`);
         } catch {
           showToast('匯入失敗：檔案格式不正確');
         }
@@ -4587,6 +4723,7 @@
     document.getElementById('btnClearAll').addEventListener('click', () => {
       if (confirm('確定要清除目前瀏覽器內的所有記帳資料嗎？\n（不會刪除已同步至 Google 試算表的備份）')) {
         transactions = [];
+        deletedIds = [];
         saveStorage();
         renderAll();
         showToast('已清除本機資料');
@@ -4595,6 +4732,18 @@
 
     renderAll();
     checkAndTriggerBackupReminder();
+
+    // 網頁／PWA 剛開啟時，若已啟用自動同步則背景雙向合併
+    if (gsheetAuto && gsheetUrl) {
+      pullFromGoogleSheet(true);
+    }
+
+    // 從背景切回記帳本視窗時，自動檢查雲端是否有其他裝置的新紀錄
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && gsheetAuto && gsheetUrl) {
+        pullFromGoogleSheet(true);
+      }
+    });
   </script>
 </body>
 </html>
