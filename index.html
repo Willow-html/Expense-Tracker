@@ -79,6 +79,85 @@
       overflow: hidden;
     }
 
+    /* 全螢幕密碼鎖定遮罩 */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-app);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lock-screen.open {
+      display: flex;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .lock-icon-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--bg-card-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+    }
+    .lock-title {
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .lock-sub {
+      font-size: calc(12.5px * var(--font-scale));
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .lock-input {
+      width: 100%;
+      background: var(--bg-card-secondary);
+      border: 1.5px solid var(--border-color);
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: calc(15px * var(--font-scale));
+      color: var(--text-primary);
+      text-align: center;
+      letter-spacing: 2px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .lock-input:focus {
+      border-color: var(--accent);
+    }
+    .lock-error {
+      font-size: calc(12px * var(--font-scale));
+      font-weight: 700;
+      color: var(--expense);
+      min-height: 17px;
+    }
+    @keyframes shakeLock {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .lock-card.shake {
+      animation: shakeLock 0.32s ease;
+    }
+
     /* 手機預設：單欄滿版容器 */
     .app-shell {
       position: relative;
@@ -785,6 +864,23 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    .status-pill {
+      font-size: calc(11.5px * var(--font-scale));
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-card-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-pill.enabled {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--income);
     }
 
     /* 群組卡片內部橫線與列按鈕 */
@@ -1521,7 +1617,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
-      z-index: 90;
+      z-index: 250;
       white-space: nowrap;
       display: flex;
       align-items: center;
@@ -1724,6 +1820,25 @@
   </style>
 </head>
 <body>
+  <!-- 全螢幕密碼鎖定畫面 -->
+  <div id="lockScreen" class="lock-screen">
+    <div id="lockCard" class="lock-card">
+      <div class="lock-icon-circle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2.5"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="lock-title">日常記帳已鎖定</div>
+        <div class="lock-sub" style="margin-top:4px;">請輸入密碼以檢視收支明細與資產統計</div>
+      </div>
+      <input type="password" id="unlockPasscodeInput" class="lock-input" placeholder="請輸入密碼" autocomplete="current-password" />
+      <div id="lockErrorMsg" class="lock-error"></div>
+      <button type="button" id="btnUnlockApp" class="primary-btn" style="width:100%;padding:12px;font-size:calc(14px * var(--font-scale));">解鎖進入</button>
+    </div>
+  </div>
+
   <div class="app-shell">
     <div id="toast" class="toast">已儲存</div>
 
@@ -1740,6 +1855,13 @@
       </div>
 
       <div class="top-controls">
+        <button class="icon-btn" id="quickLockBtn" aria-label="立即鎖定" title="立即鎖定記帳本" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2.5"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+
         <button class="icon-btn" id="toggleSearchBtn" aria-label="搜尋明細" title="搜尋所有月份明細">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <circle cx="11" cy="11" r="7.5"/>
@@ -1899,6 +2021,60 @@
         <!-- 分頁 4：設定與備份 -->
         <section id="page-backup" class="tab-page">
           <div class="backup-grid">
+            <!-- 密碼鎖定保護卡片 -->
+            <div class="cloud-card">
+              <div class="cloud-header">
+                <div class="action-left">
+                  <div class="action-badge" style="color:var(--accent);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2.5"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                  <div class="action-text">
+                    <strong>密碼鎖定保護</strong>
+                    <span id="passcodeStatusDesc">未啟用，開啟網頁可直接檢視明細</span>
+                  </div>
+                </div>
+                <span id="passcodeStatusBadge" class="status-pill">未啟用</span>
+              </div>
+
+              <!-- 狀態一：尚未設定密碼 -->
+              <div id="passcodeSetupBox" style="display:flex;flex-direction:column;gap:8px;">
+                <input type="password" id="newPasscodeInput" class="meta-input" placeholder="設定新密碼（至少 4 碼）" autocomplete="new-password" />
+                <input type="password" id="confirmPasscodeInput" class="meta-input" placeholder="再次確認新密碼" autocomplete="new-password" />
+                <button type="button" class="primary-btn" id="btnEnablePasscode" style="width:100%;">啟用密碼鎖定</button>
+              </div>
+
+              <!-- 狀態二：已啟用密碼 -->
+              <div id="passcodeManageBox" style="display:none;flex-direction:column;gap:8px;">
+                <div class="cloud-actions">
+                  <button type="button" class="secondary-btn" id="btnShowChangePasscode">變更密碼</button>
+                  <button type="button" class="danger-btn" id="btnShowDisablePasscode" style="border-radius:11px;padding:9px 10px;">關閉密碼</button>
+                </div>
+
+                <!-- 變更密碼表單 -->
+                <div id="changePasscodeForm" style="display:none;flex-direction:column;gap:8px;padding-top:4px;">
+                  <input type="password" id="oldPasscodeForChange" class="meta-input" placeholder="輸入目前舊密碼" autocomplete="current-password" />
+                  <input type="password" id="updatedPasscodeInput" class="meta-input" placeholder="輸入新密碼（至少 4 碼）" autocomplete="new-password" />
+                  <input type="password" id="updatedPasscodeConfirm" class="meta-input" placeholder="再次確認新密碼" autocomplete="new-password" />
+                  <div class="cloud-actions">
+                    <button type="button" class="secondary-btn" id="btnCancelChangePasscode">取消</button>
+                    <button type="button" class="primary-btn" id="btnConfirmChangePasscode">儲存新密碼</button>
+                  </div>
+                </div>
+
+                <!-- 關閉密碼驗證表單 -->
+                <div id="disablePasscodeForm" style="display:none;flex-direction:column;gap:8px;padding-top:4px;">
+                  <input type="password" id="oldPasscodeForDisable" class="meta-input" placeholder="輸入目前密碼以確認關閉" autocomplete="current-password" />
+                  <div class="cloud-actions">
+                    <button type="button" class="secondary-btn" id="btnCancelDisablePasscode">取消</button>
+                    <button type="button" class="danger-btn" id="btnConfirmDisablePasscode" style="border-radius:11px;padding:9px 10px;">確認關閉</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Google 試算表雲端雙向智慧同步卡片 -->
             <div class="cloud-card">
               <div class="cloud-header">
@@ -2384,6 +2560,7 @@
     const THEME_KEY = 'mobile_expense_theme_v1';
     const FONT_SIZE_KEY = 'mobile_expense_fontsize_v1';
     const PRIVACY_KEY = 'mobile_expense_privacy_v1';
+    const STORAGE_PASSCODE_HASH_KEY = 'expense_tracker_passcode_hash_v1';
 
     // 定期手動備份提醒設定
     const BACKUP_REMINDER_MONTHS_KEY = 'mobile_expense_backup_reminder_months_v1';
@@ -2393,6 +2570,195 @@
     const GSHEET_URL_KEY = 'mobile_expense_gsheet_url_v1';
     const GSHEET_AUTO_KEY = 'mobile_expense_gsheet_auto_v1';
     const GSHEET_LAST_SYNC_KEY = 'mobile_expense_gsheet_lastsync_v1';
+
+    // ================= 密碼鎖定保護邏輯 =================
+    async function sha256Hex(str) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getSavedPasscodeHash() {
+      return localStorage.getItem(STORAGE_PASSCODE_HASH_KEY) || '';
+    }
+
+    function lockAppScreen() {
+      if (!getSavedPasscodeHash()) return;
+      document.querySelectorAll('.overlay.open').forEach(ov => ov.classList.remove('open'));
+      const lockScreen = document.getElementById('lockScreen');
+      const input = document.getElementById('unlockPasscodeInput');
+      const err = document.getElementById('lockErrorMsg');
+      input.value = '';
+      err.textContent = '';
+      lockScreen.classList.add('open');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    async function tryUnlockApp() {
+      const savedHash = getSavedPasscodeHash();
+      if (!savedHash) {
+        document.getElementById('lockScreen').classList.remove('open');
+        return;
+      }
+      const input = document.getElementById('unlockPasscodeInput');
+      const err = document.getElementById('lockErrorMsg');
+      const lockCard = document.getElementById('lockCard');
+      const val = input.value;
+
+      if (!val) {
+        err.textContent = '請輸入密碼';
+        return;
+      }
+
+      const inputHash = await sha256Hex(val);
+      if (inputHash === savedHash) {
+        document.getElementById('lockScreen').classList.remove('open');
+        input.value = '';
+        err.textContent = '';
+      } else {
+        err.textContent = '密碼錯誤，請重新輸入';
+        input.value = '';
+        lockCard.classList.remove('shake');
+        void lockCard.offsetWidth;
+        lockCard.classList.add('shake');
+        input.focus();
+      }
+    }
+
+    function syncPasscodeUI() {
+      const hasPasscode = Boolean(getSavedPasscodeHash());
+      document.getElementById('quickLockBtn').style.display = hasPasscode ? 'grid' : 'none';
+      document.getElementById('passcodeSetupBox').style.display = hasPasscode ? 'none' : 'flex';
+      document.getElementById('passcodeManageBox').style.display = hasPasscode ? 'flex' : 'none';
+      document.getElementById('changePasscodeForm').style.display = 'none';
+      document.getElementById('disablePasscodeForm').style.display = 'none';
+
+      const badge = document.getElementById('passcodeStatusBadge');
+      const desc = document.getElementById('passcodeStatusDesc');
+      if (hasPasscode) {
+        badge.textContent = '已啟用';
+        badge.classList.add('enabled');
+        desc.textContent = '重新開啟或點擊右上角鎖頭需驗證密碼';
+      } else {
+        badge.textContent = '未啟用';
+        badge.classList.remove('enabled');
+        desc.textContent = '未啟用，開啟網頁可直接檢視明細';
+      }
+    }
+
+    // 頁面載入立即檢查是否需要上鎖
+    if (getSavedPasscodeHash()) {
+      lockAppScreen();
+    }
+    syncPasscodeUI();
+
+    document.getElementById('btnUnlockApp').addEventListener('click', tryUnlockApp);
+    document.getElementById('unlockPasscodeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        tryUnlockApp();
+      }
+    });
+
+    document.getElementById('quickLockBtn').addEventListener('click', () => {
+      lockAppScreen();
+    });
+
+    // 啟用密碼鎖定
+    document.getElementById('btnEnablePasscode').addEventListener('click', async () => {
+      const p1 = document.getElementById('newPasscodeInput').value;
+      const p2 = document.getElementById('confirmPasscodeInput').value;
+
+      if (p1.length < 4) {
+        showToast('密碼長度至少需 4 個字元');
+        return;
+      }
+      if (p1 !== p2) {
+        showToast('兩次輸入的密碼不一致');
+        return;
+      }
+
+      const hash = await sha256Hex(p1);
+      localStorage.setItem(STORAGE_PASSCODE_HASH_KEY, hash);
+      document.getElementById('newPasscodeInput').value = '';
+      document.getElementById('confirmPasscodeInput').value = '';
+      syncPasscodeUI();
+      showToast('已啟用密碼鎖定保護');
+    });
+
+    // 展開／收合變更密碼表單
+    document.getElementById('btnShowChangePasscode').addEventListener('click', () => {
+      document.getElementById('disablePasscodeForm').style.display = 'none';
+      const form = document.getElementById('changePasscodeForm');
+      form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+      document.getElementById('oldPasscodeForChange').value = '';
+      document.getElementById('updatedPasscodeInput').value = '';
+      document.getElementById('updatedPasscodeConfirm').value = '';
+    });
+
+    document.getElementById('btnCancelChangePasscode').addEventListener('click', () => {
+      document.getElementById('changePasscodeForm').style.display = 'none';
+    });
+
+    document.getElementById('btnConfirmChangePasscode').addEventListener('click', async () => {
+      const oldVal = document.getElementById('oldPasscodeForChange').value;
+      const newVal = document.getElementById('updatedPasscodeInput').value;
+      const confirmVal = document.getElementById('updatedPasscodeConfirm').value;
+
+      if (!oldVal) {
+        showToast('請輸入目前舊密碼');
+        return;
+      }
+      const oldHash = await sha256Hex(oldVal);
+      if (oldHash !== getSavedPasscodeHash()) {
+        showToast('目前舊密碼不正確');
+        return;
+      }
+      if (newVal.length < 4) {
+        showToast('新密碼長度至少需 4 個字元');
+        return;
+      }
+      if (newVal !== confirmVal) {
+        showToast('兩次輸入的新密碼不一致');
+        return;
+      }
+
+      const newHash = await sha256Hex(newVal);
+      localStorage.setItem(STORAGE_PASSCODE_HASH_KEY, newHash);
+      syncPasscodeUI();
+      showToast('密碼已更新');
+    });
+
+    // 展開／收合關閉密碼表單
+    document.getElementById('btnShowDisablePasscode').addEventListener('click', () => {
+      document.getElementById('changePasscodeForm').style.display = 'none';
+      const form = document.getElementById('disablePasscodeForm');
+      form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+      document.getElementById('oldPasscodeForDisable').value = '';
+    });
+
+    document.getElementById('btnCancelDisablePasscode').addEventListener('click', () => {
+      document.getElementById('disablePasscodeForm').style.display = 'none';
+    });
+
+    document.getElementById('btnConfirmDisablePasscode').addEventListener('click', async () => {
+      const oldVal = document.getElementById('oldPasscodeForDisable').value;
+      if (!oldVal) {
+        showToast('請輸入目前密碼以確認關閉');
+        return;
+      }
+      const oldHash = await sha256Hex(oldVal);
+      if (oldHash !== getSavedPasscodeHash()) {
+        showToast('密碼不正確，無法關閉');
+        return;
+      }
+
+      localStorage.removeItem(STORAGE_PASSCODE_HASH_KEY);
+      syncPasscodeUI();
+      showToast('已關閉密碼鎖定');
+    });
 
     const DEFAULT_CATEGORIES = {
       expense: [
@@ -4343,6 +4709,7 @@
 
     // 電腦版實體鍵盤支援（開啟記帳視窗且未在輸入文字框時，可直接打數字與加減乘除）
     document.addEventListener('keydown', (e) => {
+      if (document.getElementById('lockScreen').classList.contains('open')) return;
       if (e.key === 'Escape') {
         document.querySelectorAll('.overlay.open').forEach(ov => ov.classList.remove('open'));
         return;
