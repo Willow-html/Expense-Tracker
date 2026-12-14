@@ -1100,13 +1100,14 @@
       border-color: var(--accent);
     }
 
-    .drawer {
+	.drawer {
       width: 100%;
       max-width: 480px;
       background: var(--bg-app);
       border-radius: 24px 24px 0 0;
       padding: 14px 16px calc(env(safe-area-inset-bottom, 10px) + 10px);
       max-height: 95dvh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1242,6 +1243,7 @@
       max-height: 112px;
       overflow-y: auto;
       padding-right: 2px;
+      flex-shrink: 0;
     }
 
     .cat-chip {
@@ -1351,6 +1353,7 @@
       overflow-x: auto;
       padding: 1px 0;
       scrollbar-width: none;
+      flex-shrink: 0;
     }
     .note-suggest-bar::-webkit-scrollbar {
       display: none;
@@ -1700,17 +1703,18 @@
       }
       .drawer {
         max-width: 500px;
+        max-height: 92dvh;
         border-radius: 24px;
-        padding: 22px 24px;
+        padding: 16px 20px;
         border: 1px solid var(--border-color);
         box-shadow: var(--shadow-lg);
       }
       .cat-grid {
         grid-template-columns: repeat(5, 1fr);
-        max-height: 136px;
+        max-height: 124px;
       }
       .key-btn {
-        height: 42px;
+        height: 38px;
       }
 
       .toast {
