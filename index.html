@@ -6,12 +6,12 @@
   <meta name="theme-color" id="metaThemeColor" content="#F4F5F7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>極簡記帳本</title>
+  <title>極簡手機記帳本</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <style>
     :root {
-      --bg-outer: #F4F5F7;
+      --bg-outer: #EEF1F5;
       --bg-app: #F4F5F7;
       --bg-card: #FFFFFF;
       --bg-card-secondary: #F8FAFC;
@@ -24,7 +24,7 @@
       --accent-text: #FFFFFF;
       --expense: #EF4444;
       --income: #10B981;
-      --nav-bg: rgba(255, 255, 255, 0.92);
+      --nav-bg: rgba(255, 255, 255, 0.94);
       --key-bg: #FFFFFF;
       --key-op-bg: #EEF2FF;
       --key-op-text: #3730A3;
@@ -35,7 +35,7 @@
     }
 
     [data-theme="dark"] {
-      --bg-outer: #090D16;
+      --bg-outer: #05080F;
       --bg-app: #090D16;
       --bg-card: #131B2E;
       --bg-card-secondary: #1E293B;
@@ -48,7 +48,7 @@
       --accent-text: #090D16;
       --expense: #F87171;
       --income: #34D399;
-      --nav-bg: rgba(19, 27, 46, 0.94);
+      --nav-bg: rgba(19, 27, 46, 0.95);
       --key-bg: #1E293B;
       --key-op-bg: #172554;
       --key-op-text: #7DD3FC;
@@ -74,15 +74,16 @@
     html, body {
       height: 100%;
       width: 100%;
-      background-color: var(--bg-app);
+      background-color: var(--bg-outer);
       color: var(--text-primary);
       overflow: hidden;
     }
 
+    /* 手機預設：單欄滿版容器 */
     .app-shell {
       position: relative;
       width: 100%;
-      max-width: 430px;
+      max-width: 480px;
       height: 100dvh;
       margin: 0 auto;
       background-color: var(--bg-app);
@@ -90,6 +91,14 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .app-body-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
     }
 
     /* 頂部導覽列 */
@@ -138,6 +147,10 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--bg-card-secondary);
     }
     .icon-btn.active {
       border-color: var(--accent);
@@ -156,7 +169,7 @@
       font-weight: 600;
     }
 
-	.month-picker.hidden {
+    .month-picker.hidden {
       display: none;
     }
 
@@ -168,6 +181,9 @@
       padding: 2px 4px;
       font-size: calc(14px * var(--font-scale));
       font-weight: 700;
+    }
+    .month-picker button.arrow-btn:hover {
+      color: var(--text-primary);
     }
 
     .month-jump-btn {
@@ -382,14 +398,17 @@
       padding: 13px 14px;
       cursor: pointer;
       touch-action: pan-y;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s;
       will-change: transform;
+    }
+    .tx-item:hover {
+      background-color: var(--bg-card-secondary);
     }
     .tx-item.swiping {
       transition: none;
     }
 
-    .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
     .tx-cat-icon {
       width: 38px;
@@ -402,7 +421,7 @@
       background: var(--bg-card-secondary);
     }
 
-    .tx-info { min-width: 0; }
+    .tx-info { min-width: 0; flex: 1; }
     .tx-title-row {
       display: flex;
       align-items: center;
@@ -421,9 +440,9 @@
       color: var(--text-secondary);
       white-space: nowrap;
     }
-    .tx-note { font-size: calc(12px * var(--font-scale)); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .tx-note { font-size: calc(12px * var(--font-scale)); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
-    .tx-right { text-align: right; flex-shrink: 0; margin-left: 8px; }
+    .tx-right { text-align: right; flex-shrink: 0; margin-left: 12px; }
     .tx-amount { font-size: calc(15px * var(--font-scale)); font-weight: 700; }
     .tx-amount.expense { color: var(--expense); }
     .tx-amount.income { color: var(--income); }
@@ -468,8 +487,8 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .wallet-add-pill:active {
-      opacity: 0.75;
+    .wallet-add-pill:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .wallet-grid {
@@ -490,9 +509,11 @@
       cursor: pointer;
       position: relative;
       overflow: hidden;
+      transition: background-color 0.15s, border-color 0.15s;
     }
-    .wallet-card-item:active {
+    .wallet-card-item:hover {
       background: var(--bg-card-secondary);
+      border-color: var(--text-muted);
     }
     .wallet-accent-bar {
       position: absolute;
@@ -571,8 +592,8 @@
       border: 1px solid var(--border-color);
       margin-bottom: 14px;
     }
-	
-	.chart-range-bar {
+
+    .chart-range-bar {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -585,8 +606,8 @@
       background: var(--bg-card-secondary);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 6px 7px;
-      font-size: calc(11.5px * var(--font-scale));
+      padding: 6px 8px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -601,17 +622,17 @@
       border: 1px solid var(--border-color);
       color: var(--text-primary);
       border-radius: 10px;
-      padding: 6px 9px;
-      font-size: calc(11.5px * var(--font-scale));
+      padding: 6px 11px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .chart-range-reset:active {
-      opacity: 0.7;
+    .chart-range-reset:hover {
+      border-color: var(--accent);
     }
-	
+
     .chart-tab-btn {
       border: none;
       background: none;
@@ -633,6 +654,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .chart-content-split {
+      display: flex;
+      flex-direction: column;
     }
 
     .chart-wrap {
@@ -642,6 +669,7 @@
       margin: 12px auto 18px;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
     .chart-wrap canvas {
       cursor: pointer;
@@ -650,6 +678,11 @@
     .chart-center { position: absolute; text-align: center; pointer-events: none; }
     .chart-center span { display: block; font-size: calc(11px * var(--font-scale)); color: var(--text-secondary); }
     .chart-center strong { font-size: calc(18px * var(--font-scale)); font-weight: 800; }
+
+    .cat-breakdown-list {
+      flex: 1;
+      min-width: 0;
+    }
 
     .cat-bar-item {
       margin-bottom: 6px;
@@ -690,7 +723,7 @@
     .cat-detail-row:last-child {
       border-bottom: none;
     }
-    .cat-detail-row:active {
+    .cat-detail-row:hover {
       background-color: var(--bg-card-secondary);
     }
     .cat-detail-left {
@@ -724,6 +757,11 @@
     }
 
     /* 設定與備份功能列 */
+    .backup-grid {
+      display: flex;
+      flex-direction: column;
+    }
+
     .cloud-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -775,8 +813,8 @@
       gap: 10px;
       transition: opacity 0.15s;
     }
-    .card-row-btn:active {
-      opacity: 0.65;
+    .card-row-btn:hover {
+      opacity: 0.78;
     }
     .seg-group {
       display: flex;
@@ -828,6 +866,9 @@
       cursor: pointer;
       text-align: center;
     }
+    .secondary-btn:hover:not(:disabled) {
+      border-color: var(--text-muted);
+    }
     .secondary-btn:disabled, .primary-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -848,6 +889,10 @@
       text-align: left;
       box-shadow: var(--shadow-sm);
       gap: 10px;
+      transition: background-color 0.15s;
+    }
+    .action-card:hover {
+      background: var(--bg-card-secondary);
     }
 
     .action-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -910,8 +955,11 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+    .danger-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
 
-	.edit-btn {
+    .edit-btn {
       background: var(--bg-card-secondary);
       color: var(--text-primary);
       border: 1px solid var(--border-color);
@@ -922,15 +970,15 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .edit-btn:active {
-      opacity: 0.75;
+    .edit-btn:hover {
+      border-color: var(--accent);
     }
     .manage-row.editing-target {
       border-color: var(--accent);
       background: var(--bg-card-secondary);
     }
 
-    /* 底部導覽列（四等份平均分配：收支明細、消費分析、產品、設定備份） */
+    /* 底部導覽列（手機版置底四等份） */
     .bottom-nav {
       position: absolute;
       bottom: 0;
@@ -959,10 +1007,11 @@
       gap: 3px;
       cursor: pointer;
       padding: 4px 0;
+      transition: color 0.15s, background-color 0.15s;
     }
     .nav-tab.active { color: var(--text-primary); }
 
-    /* 懸浮「+ 記一筆」按鈕（僅在收支明細頁顯示，位於明細下方、分頁列上方） */
+    /* 懸浮「+ 記一筆」按鈕 */
     .fab-add {
       position: absolute;
       right: 18px;
@@ -976,6 +1025,7 @@
       font-weight: 700;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       cursor: pointer;
       box-shadow: var(--shadow-lg);
@@ -993,11 +1043,12 @@
 
     /* 抽屜與彈窗 */
     .overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.52);
       display: none;
       align-items: flex-end;
+      justify-content: center;
       z-index: 50;
     }
     .overlay.open { display: flex; }
@@ -1009,7 +1060,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 360px;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 22px;
@@ -1051,6 +1102,7 @@
 
     .drawer {
       width: 100%;
+      max-width: 480px;
       background: var(--bg-app);
       border-radius: 24px 24px 0 0;
       padding: 14px 16px calc(env(safe-area-inset-bottom, 10px) + 10px);
@@ -1201,6 +1253,7 @@
       cursor: pointer;
       color: var(--text-primary);
     }
+    .cat-chip:hover { border-color: var(--text-muted); }
     .cat-chip.selected { border-color: var(--accent); background: var(--bg-card-secondary); }
     .cat-chip.manage-chip { border-style: dashed; color: var(--text-secondary); }
     .cat-chip div { font-size: calc(16px * var(--font-scale)); margin-bottom: 1px; }
@@ -1321,7 +1374,7 @@
       text-overflow: ellipsis;
       transition: border-color 0.15s, color 0.15s, background-color 0.15s;
     }
-    .note-chip:active,
+    .note-chip:hover,
     .note-chip.active {
       border-color: var(--accent);
       color: var(--text-primary);
@@ -1349,6 +1402,7 @@
       user-select: none;
       -webkit-user-select: none;
     }
+    .key-btn:hover { background: var(--bg-card-secondary); }
     .key-btn:active { background: var(--key-active); }
 
     .key-op {
@@ -1356,6 +1410,7 @@
       color: var(--key-op-text);
       font-size: 18px;
     }
+    .key-op:hover { opacity: 0.9; }
 
     .key-save {
       background: var(--accent);
@@ -1364,6 +1419,7 @@
       font-size: 15px;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
+    .key-save:hover { opacity: 0.92; background: var(--accent); }
     .key-save.holding {
       transform: scale(0.93);
       opacity: 0.85;
@@ -1445,10 +1501,11 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .primary-btn:hover:not(:disabled) { opacity: 0.9; }
 
-    /* Toast 提示與復原按鈕（位於懸浮按鈕上方，避免重疊） */
+    /* Toast 提示與復原按鈕 */
     .toast {
-      position: absolute;
+      position: fixed;
       bottom: calc(env(safe-area-inset-bottom, 10px) + 138px);
       left: 50%;
       transform: translateX(-50%);
@@ -1456,7 +1513,7 @@
       color: var(--bg-app);
       padding: 9px 18px;
       border-radius: 999px;
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
@@ -1478,9 +1535,187 @@
       border: none;
       border-radius: 999px;
       padding: 4px 12px;
-      font-size: 13.8px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* =================================================================
+       桌面版響應式自適應設計 (平板橫向 / 筆電 / 桌機 >= 768px)
+       ================================================================= */
+    @media (min-width: 768px) {
+      .app-shell {
+        max-width: none;
+        width: 100%;
+        height: 100dvh;
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+
+      .top-bar {
+        padding: 14px 28px;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--bg-card);
+      }
+
+      .search-drawer-bar {
+        padding: 12px 28px;
+        background-color: var(--bg-card);
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      /* 桌面版改為「左側側邊欄 + 右側主內容區」雙欄排版 */
+      .app-body-wrap {
+        flex-direction: row;
+      }
+
+      .bottom-nav {
+        position: static;
+        width: 220px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 20px 14px;
+        border-top: none;
+        border-right: 1px solid var(--border-color);
+        background: var(--bg-card);
+        backdrop-filter: none;
+      }
+
+      .nav-tab {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        font-size: calc(14px * var(--font-scale));
+      }
+      .nav-tab:hover {
+        background: var(--bg-card-secondary);
+        color: var(--text-primary);
+      }
+      .nav-tab.active {
+        background: var(--bg-card-secondary);
+        color: var(--accent);
+        font-weight: 700;
+      }
+      [data-theme="light"] .nav-tab.active {
+        background: #EEF2FF;
+        color: var(--text-primary);
+      }
+
+      /* 桌面版「+ 記一筆」置於側邊欄最上方，隨時可用且不擋住右側明細 */
+      .fab-add {
+        position: static;
+        order: -1;
+        width: 100%;
+        margin-bottom: 12px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        box-shadow: var(--shadow-sm);
+      }
+      .fab-add.hidden {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
+
+      .main-scroll {
+        flex: 1;
+        padding: 24px 32px 48px;
+      }
+
+      /* 總覽卡片桌面橫排 */
+      .hero-card {
+        padding: 22px 26px;
+        margin-bottom: 20px;
+      }
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(160px, 240px));
+        gap: 24px;
+      }
+
+      /* 明細項目桌面版加寬內距與資訊排布 */
+      .tx-item {
+        padding: 14px 20px;
+      }
+      .tx-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .tx-note {
+        margin-top: 0;
+        max-width: 360px;
+        text-align: right;
+      }
+
+      /* 消費分析：桌面版左甜甜圈、右分類長條並排 */
+      .chart-content-split {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 32px;
+        margin-top: 8px;
+      }
+      .chart-wrap {
+        width: 240px;
+        height: 240px;
+        margin: 8px 0;
+      }
+      .chart-wrap canvas {
+        width: 240px !important;
+        height: 240px !important;
+      }
+
+      /* 產品卡片：桌面版雙欄網格 */
+      .wallet-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      /* 設定備份：桌面版雙欄網格 */
+      .backup-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        align-items: start;
+      }
+      .backup-grid .cloud-card,
+      .backup-grid .action-card {
+        margin-bottom: 0;
+        height: 100%;
+      }
+
+      /* 抽屜在桌面版轉換為置中懸浮視窗 (Modal) */
+      .overlay {
+        align-items: center;
+        padding: 24px;
+      }
+      .drawer {
+        max-width: 500px;
+        border-radius: 24px;
+        padding: 22px 24px;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-lg);
+      }
+      .cat-grid {
+        grid-template-columns: repeat(5, 1fr);
+        max-height: 136px;
+      }
+      .key-btn {
+        height: 42px;
+      }
+
+      .toast {
+        bottom: 32px;
+      }
     }
   </style>
 </head>
@@ -1534,340 +1769,347 @@
       <button type="button" id="closeSearchBtn" class="search-cancel-btn">取消</button>
     </div>
 
-    <!-- 主內容區 -->
-    <main class="main-scroll">
-      <!-- 分頁 1：收支明細 -->
-      <section id="page-list" class="tab-page active">
-        <div class="hero-card">
-          <div class="hero-top-row">
-            <div class="hero-label">本月結餘 (折合台幣 TWD)</div>
-            <button class="privacy-btn" id="togglePrivacyBtn" aria-label="隱藏或顯示總覽金額" title="隱藏／顯示金額">
-              <svg id="iconEyeOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12C5.2 6.8 8.6 4.5 12 4.5C15.4 4.5 18.8 6.8 22 12C18.8 17.2 15.4 19.5 12 19.5C8.6 19.5 5.2 17.2 2 12Z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              <svg id="iconEyeClosed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-                <path d="M3 10C6.2 14.5 9.2 16 12 16C14.8 16 17.8 14.5 21 10"/>
-                <line x1="12" y1="16" x2="12" y2="19.5"/>
-                <line x1="7.2" y1="14.6" x2="5.5" y2="17.6"/>
-                <line x1="16.8" y1="14.6" x2="18.5" y2="17.6"/>
+    <!-- 主體包裹區（手機上下排、桌面左右雙欄） -->
+    <div class="app-body-wrap">
+      <!-- 導覽列（手機版置底、桌面版左側欄） -->
+      <nav class="bottom-nav">
+        <!-- 桌面版會自動置頂於側邊欄上方，手機版維持右下懸浮 -->
+        <button class="fab-add" id="openDrawerBtn">+ 記一筆</button>
+
+        <button class="nav-tab active" data-target="page-list">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+          <span>明細</span>
+        </button>
+
+        <button class="nav-tab" data-target="page-chart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
+          </svg>
+          <span>分析</span>
+        </button>
+
+        <button class="nav-tab" data-target="page-wallet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+            <path d="M16 3H5a2 2 0 0 0-2 2v2h15V5a2 2 0 0 0-2-2z"/>
+            <circle cx="17" cy="14" r="1.2"/>
+          </svg>
+          <span>產品</span>
+        </button>
+
+        <button class="nav-tab" data-target="page-backup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>設定</span>
+        </button>
+      </nav>
+
+      <!-- 主內容區 -->
+      <main class="main-scroll">
+        <!-- 分頁 1：收支明細 -->
+        <section id="page-list" class="tab-page active">
+          <div class="hero-card">
+            <div class="hero-top-row">
+              <div class="hero-label">本月結餘</div>
+              <button class="privacy-btn" id="togglePrivacyBtn" aria-label="隱藏或顯示總覽金額" title="隱藏／顯示金額">
+                <svg id="iconEyeOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12C5.2 6.8 8.6 4.5 12 4.5C15.4 4.5 18.8 6.8 22 12C18.8 17.2 15.4 19.5 12 19.5C8.6 19.5 5.2 17.2 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="iconEyeClosed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                  <path d="M3 10C6.2 14.5 9.2 16 12 16C14.8 16 17.8 14.5 21 10"/>
+                  <line x1="12" y1="16" x2="12" y2="19.5"/>
+                  <line x1="7.2" y1="14.6" x2="5.5" y2="17.6"/>
+                  <line x1="16.8" y1="14.6" x2="18.5" y2="17.6"/>
+                </svg>
+              </button>
+            </div>
+            <div class="hero-balance" id="heroBalance">NT$0</div>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <span>本月總支出</span>
+                <strong id="heroExpense" style="color:#FCA5A5;">NT$0</strong>
+              </div>
+              <div class="stat-item">
+                <span>本月總收入</span>
+                <strong id="heroIncome" style="color:#6EE7B7;">NT$0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="txListContainer"></div>
+        </section>
+
+        <!-- 分頁 2：消費分析（含支出與收入雙分頁） -->
+        <section id="page-chart" class="tab-page">
+          <div class="card-box">
+            <div class="chart-tabs">
+              <button type="button" class="chart-tab-btn active" data-chart-type="expense">支出分析</button>
+              <button type="button" class="chart-tab-btn" data-chart-type="income">收入分析</button>
+            </div>
+            <div class="chart-head-row">
+              <div id="chartHeading" style="font-weight:700;font-size:calc(15px * var(--font-scale));">支出分類佔比</div>
+            </div>
+            <div class="chart-range-bar">
+              <input type="date" id="chartStartDate" class="chart-range-input" aria-label="分析開始日期" />
+              <span class="chart-range-sep">至</span>
+              <input type="date" id="chartEndDate" class="chart-range-input" aria-label="分析結束日期" />
+              <button type="button" class="chart-range-reset" id="btnChartResetMonth">當月</button>
+            </div>
+            <div class="chart-content-split">
+              <div class="chart-wrap">
+                <canvas id="donutCanvas" width="420" height="420" style="width:210px;height:210px;"></canvas>
+                <div class="chart-center">
+                  <span id="chartTotalLabel">總支出</span>
+                  <strong id="chartTotal">NT$0</strong>
+                </div>
+              </div>
+              <div id="categoryBreakdown" class="cat-breakdown-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 分頁 3：產品（專項產品累計卡片） -->
+        <section id="page-wallet" class="tab-page">
+          <div class="wallet-summary-card">
+            <div class="wallet-summary-info">
+              <span>產品專項總累計</span>
+              <strong id="walletGrandTotal">NT$0</strong>
+            </div>
+            <button type="button" class="wallet-add-pill" id="btnOpenWalletManager">+ 新增卡片</button>
+          </div>
+
+          <div class="section-title">
+            <span>專項產品卡片</span>
+            <span id="walletCardCount">0 張卡片</span>
+          </div>
+
+          <div id="walletListContainer" class="wallet-grid"></div>
+        </section>
+
+        <!-- 分頁 4：設定與備份 -->
+        <section id="page-backup" class="tab-page">
+          <div class="backup-grid">
+            <!-- Google 試算表雲端自動同步卡片 -->
+            <div class="cloud-card">
+              <div class="cloud-header">
+                <div class="action-left">
+                  <div class="action-badge" style="color:var(--income);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+                    </svg>
+                  </div>
+                  <div class="action-text">
+                    <strong>Google 試算表雲端同步</strong>
+                    <span id="cloudSyncStatus">尚未設定 Apps Script 網址</span>
+                  </div>
+                </div>
+                <label class="switch-toggle" aria-label="切換雲端自動同步">
+                  <input type="checkbox" id="cloudSyncSwitch" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <input type="url" id="gsheetUrlInput" class="meta-input" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
+
+              <div class="cloud-actions">
+                <button type="button" class="primary-btn" id="btnPushCloud">立即同步至試算表</button>
+                <button type="button" class="secondary-btn" id="btnPullCloud">從試算表還原資料</button>
+              </div>
+            </div>
+
+            <!-- 定期手動備份提醒卡片 -->
+            <div class="cloud-card">
+              <div class="pref-row">
+                <div class="action-left">
+                  <div class="action-badge" style="color:var(--accent);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                  </div>
+                  <div class="action-text">
+                    <strong>手動備份提醒</strong>
+                    <span id="backupReminderDesc">目前已關閉定期提醒</span>
+                  </div>
+                </div>
+                <select id="backupReminderSelect" class="reminder-select" aria-label="選擇備份提醒週期">
+                  <option value="0">不提醒</option>
+                  <option value="1">每 1 個月</option>
+                  <option value="2">每 2 個月</option>
+                  <option value="3">每 3 個月</option>
+                  <option value="4">每 4 個月</option>
+                  <option value="5">每 5 個月</option>
+                  <option value="6">每 6 個月</option>
+                  <option value="7">每 7 個月</option>
+                  <option value="8">每 8 個月</option>
+                  <option value="9">每 9 個月</option>
+                  <option value="10">每 10 個月</option>
+                  <option value="11">每 11 個月</option>
+                  <option value="12">每 12 個月</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 外觀與字體大小設定 -->
+            <div class="cloud-card">
+              <div class="pref-row">
+                <div class="action-left">
+                  <div class="action-badge">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="4"/>
+                      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                  </div>
+                  <div class="action-text">
+                    <strong>外觀主題模式</strong>
+                    <span id="themeDescLabel">目前為淺色模式</span>
+                  </div>
+                </div>
+                <div class="seg-group" id="themeSegGroup">
+                  <button type="button" class="seg-btn active" data-theme-val="light">淺色</button>
+                  <button type="button" class="seg-btn" data-theme-val="dark">深色</button>
+                </div>
+              </div>
+
+              <div class="pref-divider"></div>
+
+              <div class="pref-row">
+                <div class="action-left">
+                  <div class="action-badge">
+                    <span style="font-size:15px;font-weight:800;">Aa</span>
+                  </div>
+                  <div class="action-text">
+                    <strong>介面字體大小</strong>
+                    <span>調整明細與統計文字比例</span>
+                  </div>
+                </div>
+                <div class="seg-group" id="fontSizeSegGroup">
+                  <button type="button" class="seg-btn active" data-font-val="sm">小</button>
+                  <button type="button" class="seg-btn" data-font-val="md">中</button>
+                  <button type="button" class="seg-btn" data-font-val="lg">大</button>
+                  <button type="button" class="seg-btn" data-font-val="xl">特大</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 手動匯出 CSV + 手動匯出 JSON -->
+            <div class="cloud-card">
+              <button type="button" class="card-row-btn" id="btnExportCsv">
+                <div class="action-left">
+                  <div class="action-badge">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+                      <line x1="3" y1="9" x2="21" y2="9"/>
+                      <line x1="3" y1="15" x2="21" y2="15"/>
+                      <line x1="9" y1="9" x2="9" y2="21"/>
+                    </svg>
+                  </div>
+                  <div class="action-text">
+                    <strong>手動匯出 Excel 表格 (.CSV)</strong>
+                    <span>含幣別、匯率、產品卡片與折合台幣</span>
+                  </div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </button>
+
+              <div class="pref-divider"></div>
+
+              <button type="button" class="card-row-btn" id="btnExportJson">
+                <div class="action-left">
+                  <div class="action-badge">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="21 8 21 21 3 21 3 8"/>
+                      <rect x="1" y="3" width="22" height="5" rx="1.5"/>
+                      <line x1="10" y1="12" x2="14" y2="12"/>
+                    </svg>
+                  </div>
+                  <div class="action-text">
+                    <strong>手動匯出完整備份 (.JSON)</strong>
+                    <span>含明細、匯率、產品卡片與分類設定</span>
+                  </div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </button>
+            </div>
+
+            <button class="action-card" id="btnOpenCurrencyManager">
+              <div class="action-left">
+                <div class="action-badge">
+                  <span style="font-size:18px;font-weight:800;">💱</span>
+                </div>
+                <div class="action-text">
+                  <strong>多幣別與預設匯率設定</strong>
+                  <span>自訂日圓、美金等幣別符號與匯率</span>
+                </div>
+              </div>
+              <span style="color:var(--text-secondary);font-weight:700;">&gt;</span>
+            </button>
+
+            <button class="action-card" id="btnImportJson">
+              <div class="action-left">
+                <div class="action-badge">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <polyline points="3 3 3 8 8 8"/>
+                    <polyline points="12 7 12 12 15 14"/>
+                  </svg>
+                </div>
+                <div class="action-text">
+                  <strong>匯入還原備份 (.JSON)</strong>
+                  <span>選擇本機 JSON 檔案還原資料</span>
+                </div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
             </button>
-          </div>
-          <div class="hero-balance" id="heroBalance">NT$0</div>
-          <div class="hero-stats">
-            <div class="stat-item">
-              <span>本月總支出 (TWD)</span>
-              <strong id="heroExpense" style="color:#FCA5A5;">NT$0</strong>
-            </div>
-            <div class="stat-item">
-              <span>本月總收入 (TWD)</span>
-              <strong id="heroIncome" style="color:#6EE7B7;">NT$0</strong>
-            </div>
-          </div>
-        </div>
+            <input type="file" id="importFileInput" accept=".json" style="display:none" />
 
-        <div id="txListContainer"></div>
-      </section>
-
-      <!-- 分頁 2：消費分析（含支出與收入雙分頁） -->
-      <section id="page-chart" class="tab-page">
-        <div class="card-box">
-          <div class="chart-tabs">
-            <button type="button" class="chart-tab-btn active" data-chart-type="expense">支出分析</button>
-            <button type="button" class="chart-tab-btn" data-chart-type="income">收入分析</button>
-          </div>
-          <div class="chart-head-row">
-            <div id="chartHeading" style="font-weight:700;font-size:calc(15px * var(--font-scale));">支出分類佔比 (折合台幣)</div>
-          </div>
-		  <div class="chart-range-bar">
-            <input type="date" id="chartStartDate" class="chart-range-input" aria-label="分析開始日期" />
-            <span class="chart-range-sep">至</span>
-            <input type="date" id="chartEndDate" class="chart-range-input" aria-label="分析結束日期" />
-            <button type="button" class="chart-range-reset" id="btnChartResetMonth">當月</button>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="donutCanvas" width="420" height="420" style="width:210px;height:210px;"></canvas>
-            <div class="chart-center">
-              <span id="chartTotalLabel">總支出 (TWD)</span>
-              <strong id="chartTotal">NT$0</strong>
-            </div>
-          </div>
-          <div id="categoryBreakdown"></div>
-        </div>
-      </section>
-
-      <!-- 分頁 3：產品（專項產品累計卡片） -->
-      <section id="page-wallet" class="tab-page">
-        <div class="wallet-summary-card">
-          <div class="wallet-summary-info">
-            <span>產品專項總累計 (折合台幣 TWD)</span>
-            <strong id="walletGrandTotal">NT$0</strong>
-          </div>
-          <button type="button" class="wallet-add-pill" id="btnOpenWalletManager">+ 新增卡片</button>
-        </div>
-
-        <div class="section-title">
-          <span>專項產品卡片</span>
-          <span id="walletCardCount">0 張卡片</span>
-        </div>
-
-        <div id="walletListContainer" class="wallet-grid"></div>
-      </section>
-
-      <!-- 分頁 4：設定與備份 -->
-      <section id="page-backup" class="tab-page">
-        <!-- Google 試算表雲端自動同步卡片 -->
-        <div class="cloud-card">
-          <div class="cloud-header">
-            <div class="action-left">
-              <div class="action-badge" style="color:var(--income);">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
-                </svg>
+            <button class="action-card" id="btnOpenCatManager">
+              <div class="action-left">
+                <div class="action-badge">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    <path d="M17.5 14v7M14 17.5h7"/>
+                  </svg>
+                </div>
+                <div class="action-text">
+                  <strong>自訂收支分類項目</strong>
+                  <span>新增或刪除專屬的支出與收入標籤</span>
+                </div>
               </div>
+              <span style="color:var(--text-secondary);font-weight:700;">&gt;</span>
+            </button>
+
+            <div class="action-card" style="cursor:default;">
               <div class="action-text">
-                <strong>Google 試算表雲端同步</strong>
-                <span id="cloudSyncStatus">尚未設定 Apps Script 網址</span>
+                <strong style="color:var(--expense);">重置所有資料</strong>
+                <span>清除目前瀏覽器內的所有記帳紀錄</span>
               </div>
-            </div>
-            <label class="switch-toggle" aria-label="切換雲端自動同步">
-              <input type="checkbox" id="cloudSyncSwitch" />
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-
-          <input type="url" id="gsheetUrlInput" class="meta-input" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
-
-          <div class="cloud-actions">
-            <button type="button" class="primary-btn" id="btnPushCloud">立即同步至試算表</button>
-            <button type="button" class="secondary-btn" id="btnPullCloud">從試算表還原資料</button>
-          </div>
-        </div>
-
-        <!-- 定期手動備份提醒卡片 -->
-        <div class="cloud-card">
-          <div class="pref-row">
-            <div class="action-left">
-              <div class="action-badge" style="color:var(--accent);">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                </svg>
-              </div>
-              <div class="action-text">
-                <strong>手動備份提醒</strong>
-                <span id="backupReminderDesc">目前已關閉定期提醒</span>
-              </div>
-            </div>
-            <select id="backupReminderSelect" class="reminder-select" aria-label="選擇備份提醒週期">
-              <option value="0">0 個月（不提醒）</option>
-              <option value="1">每 1 個月</option>
-              <option value="2">每 2 個月</option>
-              <option value="3">每 3 個月</option>
-              <option value="4">每 4 個月</option>
-              <option value="5">每 5 個月</option>
-              <option value="6">每 6 個月</option>
-              <option value="7">每 7 個月</option>
-              <option value="8">每 8 個月</option>
-              <option value="9">每 9 個月</option>
-              <option value="10">每 10 個月</option>
-              <option value="11">每 11 個月</option>
-              <option value="12">每 12 個月</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 外觀與字體大小設定 -->
-        <div class="cloud-card">
-          <div class="pref-row">
-            <div class="action-left">
-              <div class="action-badge">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="4"/>
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                </svg>
-              </div>
-              <div class="action-text">
-                <strong>外觀主題模式</strong>
-                <span id="themeDescLabel">目前為淺色模式</span>
-              </div>
-            </div>
-            <div class="seg-group" id="themeSegGroup">
-              <button type="button" class="seg-btn active" data-theme-val="light">淺色</button>
-              <button type="button" class="seg-btn" data-theme-val="dark">深色</button>
+              <button class="danger-btn" id="btnClearAll">清除資料</button>
             </div>
           </div>
-
-          <div class="pref-divider"></div>
-
-          <div class="pref-row">
-            <div class="action-left">
-              <div class="action-badge">
-                <span style="font-size:15px;font-weight:800;">Aa</span>
-              </div>
-              <div class="action-text">
-                <strong>介面字體大小</strong>
-                <span>調整明細與統計文字比例</span>
-              </div>
-            </div>
-            <div class="seg-group" id="fontSizeSegGroup">
-              <button type="button" class="seg-btn active" data-font-val="sm">小</button>
-              <button type="button" class="seg-btn" data-font-val="md">中</button>
-              <button type="button" class="seg-btn" data-font-val="lg">大</button>
-              <button type="button" class="seg-btn" data-font-val="xl">特大</button>
-            </div>
-          </div>
-        </div>
-
-        <button class="action-card" id="btnOpenCurrencyManager">
-          <div class="action-left">
-            <div class="action-badge">
-              <span style="font-size:18px;font-weight:800;">💱</span>
-            </div>
-            <div class="action-text">
-              <strong>多幣別與預設匯率設定</strong>
-              <span>自訂日圓、美金等幣別符號與匯率</span>
-            </div>
-          </div>
-          <span style="color:var(--text-secondary);font-weight:700;">&gt;</span>
-        </button>
-
-        <button class="action-card" id="btnOpenCatManager">
-          <div class="action-left">
-            <div class="action-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                <path d="M17.5 14v7M14 17.5h7"/>
-              </svg>
-            </div>
-            <div class="action-text">
-              <strong>自訂收支分類項目</strong>
-              <span>新增或刪除專屬的支出與收入標籤</span>
-            </div>
-          </div>
-          <span style="color:var(--text-secondary);font-weight:700;">&gt;</span>
-        </button>
-
-        <!-- 手動匯出 CSV + 手動匯出 JSON -->
-        <div class="cloud-card">
-          <button type="button" class="card-row-btn" id="btnExportCsv">
-            <div class="action-left">
-              <div class="action-badge">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2.5"/>
-                  <line x1="3" y1="9" x2="21" y2="9"/>
-                  <line x1="3" y1="15" x2="21" y2="15"/>
-                  <line x1="9" y1="9" x2="9" y2="21"/>
-                </svg>
-              </div>
-              <div class="action-text">
-                <strong>手動匯出 Excel 表格 (.CSV)</strong>
-                <span>含幣別、匯率、產品卡片與折合台幣</span>
-              </div>
-            </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-          </button>
-
-          <div class="pref-divider"></div>
-
-          <button type="button" class="card-row-btn" id="btnExportJson">
-            <div class="action-left">
-              <div class="action-badge">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="21 8 21 21 3 21 3 8"/>
-                  <rect x="1" y="3" width="22" height="5" rx="1.5"/>
-                  <line x1="10" y1="12" x2="14" y2="12"/>
-                </svg>
-              </div>
-              <div class="action-text">
-                <strong>手動匯出完整備份 (.JSON)</strong>
-                <span>含明細、產品卡片、分類與匯率設定</span>
-              </div>
-            </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-          </button>
-        </div>
-
-        <button class="action-card" id="btnImportJson">
-          <div class="action-left">
-            <div class="action-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                <polyline points="3 3 3 8 8 8"/>
-                <polyline points="12 7 12 12 15 14"/>
-              </svg>
-            </div>
-            <div class="action-text">
-              <strong>匯入還原備份 (.JSON)</strong>
-              <span>選擇本機 JSON 檔案還原資料</span>
-            </div>
-          </div>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-        </button>
-        <input type="file" id="importFileInput" accept=".json" style="display:none" />
-
-        <div class="action-card" style="cursor:default;">
-          <div class="action-text">
-            <strong style="color:var(--expense);">重置所有資料</strong>
-            <span>清除目前瀏覽器內的所有記帳紀錄</span>
-          </div>
-          <button class="danger-btn" id="btnClearAll">清除資料</button>
-        </div>
-      </section>
-    </main>
-
-    <!-- 懸浮「+ 記一筆」按鈕（僅在收支明細頁顯示） -->
-    <button class="fab-add" id="openDrawerBtn">+ 記一筆</button>
-
-    <!-- 底部導覽列（四等份平均間距：收支明細、消費分析、產品、設定備份） -->
-    <nav class="bottom-nav">
-      <button class="nav-tab active" data-target="page-list">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
-          <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
-        </svg>
-        <span>收支明細</span>
-      </button>
-
-      <button class="nav-tab" data-target="page-chart">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
-        </svg>
-        <span>消費分析</span>
-      </button>
-
-      <button class="nav-tab" data-target="page-wallet">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
-          <path d="M16 3H5a2 2 0 0 0-2 2v2h15V5a2 2 0 0 0-2-2z"/>
-          <circle cx="17" cy="14" r="1.2"/>
-        </svg>
-        <span>產品</span>
-      </button>
-
-      <button class="nav-tab" data-target="page-backup">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-        <span>設定備份</span>
-      </button>
-    </nav>
+        </section>
+      </main>
+    </div>
 
     <!-- 建議手動備份提醒彈窗 -->
     <div class="overlay center-modal" id="backupReminderOverlay" style="z-index: 70;">
@@ -1880,7 +2122,7 @@
             </svg>
           </div>
           <div>
-            <strong style="display:block;font-size:calc(16px * var(--font-scale));">手動備份提醒</strong>
+            <strong style="display:block;font-size:calc(16px * var(--font-scale));">建議手動備份提醒</strong>
             <span id="backupReminderModalSub" style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">已達設定的定期備份週期</span>
           </div>
         </div>
@@ -1950,16 +2192,19 @@
       </div>
     </div>
 
-    <!-- 產品產品卡片管理抽屜 -->
+    <!-- 產品卡片管理抽屜 -->
     <div class="overlay" id="walletManagerOverlay" style="z-index: 62;">
       <div class="drawer" onclick="event.stopPropagation()">
         <div class="drawer-header">
-          <strong style="font-size:calc(16px * var(--font-scale));">管理產品產品卡片</strong>
+          <strong style="font-size:calc(16px * var(--font-scale));">管理產品卡片</strong>
           <button class="icon-btn" id="closeWalletManagerBtn" aria-label="關閉">✕</button>
         </div>
 
         <div class="add-box">
-          <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增專項產品卡片</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="walletFormTitle" style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增專項產品卡片</span>
+            <button type="button" id="btnCancelEditWallet" style="display:none;background:none;border:none;color:var(--text-secondary);font-size:calc(12px * var(--font-scale));font-weight:700;cursor:pointer;">取消編輯</button>
+          </div>
           <div class="emoji-picker" id="walletEmojiPicker"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">卡片代表色</span>
@@ -2013,7 +2258,7 @@
 
         <div class="cat-grid" id="categoryGrid"></div>
 
-        <!-- 產品卡片關聯選單（僅支出時顯示，需先建立產品卡片才能選取） -->
+        <!-- 產品卡片關聯選單（僅支出顯示） -->
         <div class="wallet-assign-bar" id="walletAssignBar">
           <span class="wallet-assign-label">👛 歸入產品</span>
           <select id="txWalletSelect" class="wallet-assign-select" aria-label="選擇產品卡片"></select>
@@ -2217,6 +2462,7 @@
 
     let pickedWalletEmoji = WALLET_EMOJI_PRESETS[0];
     let pickedWalletColor = COLOR_PRESETS[1];
+    let editingWalletId = null;
     let activeWalletDetailId = null;
 
     // 消費分析狀態：'expense' | 'income'
@@ -2422,7 +2668,7 @@
 
     async function pullFromGoogleSheet() {
       if (!gsheetUrl) return showToast('請先輸入 Apps Script 網址');
-      if (!confirm('確定要從 Google 試算表拉取資料並覆蓋目前手機上的紀錄嗎？')) return;
+      if (!confirm('確定要從 Google 試算表拉取資料並覆蓋目前裝置上的紀錄嗎？')) return;
 
       const btnPull = document.getElementById('btnPullCloud');
       btnPull.disabled = true;
@@ -2632,7 +2878,7 @@
       }
     }
 
-    // ================= 產品（專項累計卡片）渲染與管理 =================
+    // ================= 產品（專項累計卡片）渲染與管理（支援新增與編輯） =================
     function renderWallets() {
       const container = document.getElementById('walletListContainer');
       const countEl = document.getElementById('walletCardCount');
@@ -2670,7 +2916,7 @@
       grandTotalEl.textContent = hideSummary ? '$*******' : formatMoney(grandTotalTwd, 'NT$');
 
       if (wallets.length === 0) {
-        container.innerHTML = `<div class="empty-state">尚未建立任何產品卡片<br>點擊右上角「+ 新增卡片」建立（如：醫療險、房貸）</div>`;
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">尚未建立任何產品卡片<br>點擊右上角「+ 新增卡片」建立（如：醫療險、房貸）</div>`;
       } else {
         container.innerHTML = cardsHtml;
       }
@@ -2748,6 +2994,14 @@
       openDrawer(null, targetWalletId);
     });
 
+    function resetWalletForm() {
+      editingWalletId = null;
+      document.getElementById('walletFormTitle').textContent = '新增專項產品卡片';
+      document.getElementById('btnCancelEditWallet').style.display = 'none';
+      document.getElementById('btnAddWalletCard').textContent = '新增';
+      document.getElementById('newWalletNameInput').value = '';
+    }
+
     function renderWalletManager() {
       document.getElementById('walletEmojiPicker').innerHTML = WALLET_EMOJI_PRESETS.map(em => `
         <button type="button" class="emoji-opt ${em === pickedWalletEmoji ? 'active' : ''}" onclick="pickWalletEmoji('${em}')">${em}</button>
@@ -2760,19 +3014,41 @@
       document.getElementById('walletManageList').innerHTML = wallets.length === 0
         ? `<div class="empty-state" style="padding:18px;">目前尚無產品卡片</div>`
         : wallets.map(w => `
-            <div class="manage-row">
-              <div class="manage-info">
+            <div class="manage-row ${editingWalletId === w.id ? 'editing-target' : ''}">
+              <div class="manage-info" style="min-width:0;">
                 <span style="font-size:20px;">${w.icon}</span>
-                <span>${escapeHtml(w.name)}</span>
-                <span class="color-dot" style="background:${w.color};"></span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(w.name)}</span>
+                <span class="color-dot" style="background:${w.color};flex-shrink:0;"></span>
               </div>
-              <button type="button" class="danger-btn" onclick="deleteWalletCard('${w.id}')">刪除</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button type="button" class="edit-btn" onclick="startEditWalletCard('${w.id}')">編輯</button>
+                <button type="button" class="danger-btn" onclick="deleteWalletCard('${w.id}')">刪除</button>
+              </div>
             </div>
           `).join('');
     }
 
+    window.startEditWalletCard = function(id) {
+      const target = wallets.find(w => w.id === id);
+      if (!target) return;
+
+      editingWalletId = id;
+      pickedWalletEmoji = target.icon;
+      pickedWalletColor = target.color;
+      document.getElementById('newWalletNameInput').value = target.name;
+      document.getElementById('walletFormTitle').textContent = `編輯卡片：${target.name}`;
+      document.getElementById('btnCancelEditWallet').style.display = 'inline-block';
+      document.getElementById('btnAddWalletCard').textContent = '儲存';
+      renderWalletManager();
+    };
+
+    document.getElementById('btnCancelEditWallet').addEventListener('click', () => {
+      resetWalletForm();
+      renderWalletManager();
+    });
+
     window.openWalletManager = function() {
-      document.getElementById('newWalletNameInput').value = '';
+      resetWalletForm();
       renderWalletManager();
       document.getElementById('walletManagerOverlay').classList.add('open');
     };
@@ -2789,6 +3065,9 @@
 
     window.deleteWalletCard = function(id) {
       if (!confirm('確定要刪除這張產品卡片嗎？\n（已記錄的支出明細仍會保留，僅解除卡片關聯）')) return;
+      if (editingWalletId === id) {
+        resetWalletForm();
+      }
       wallets = wallets.filter(w => w.id !== id);
       saveWallets();
       if (selectedWalletId === id) selectedWalletId = '';
@@ -2801,9 +3080,11 @@
 
     document.getElementById('btnOpenWalletManager').addEventListener('click', openWalletManager);
     document.getElementById('closeWalletManagerBtn').addEventListener('click', () => {
+      resetWalletForm();
       document.getElementById('walletManagerOverlay').classList.remove('open');
     });
     document.getElementById('walletManagerOverlay').addEventListener('click', () => {
+      resetWalletForm();
       document.getElementById('walletManagerOverlay').classList.remove('open');
     });
 
@@ -2811,9 +3092,37 @@
       const input = document.getElementById('newWalletNameInput');
       const name = input.value.trim();
       if (!name) {
-        showToast('請輸入產品產品名稱');
+        showToast('請輸入產品名稱');
         return;
       }
+
+      if (editingWalletId) {
+        const target = wallets.find(w => w.id === editingWalletId);
+        if (target) {
+          target.name = name;
+          target.icon = pickedWalletEmoji;
+          target.color = pickedWalletColor;
+          saveWallets();
+
+          let txUpdated = false;
+          transactions.forEach(t => {
+            if (t.type === 'expense' && t.walletId === editingWalletId) {
+              t.walletName = name;
+              txUpdated = true;
+            }
+          });
+          if (txUpdated) saveStorage();
+
+          resetWalletForm();
+          renderWalletManager();
+          renderWalletSelect();
+          renderAll();
+          scheduleAutoCloudSync();
+          showToast(`已更新「${name}」卡片`);
+        }
+        return;
+      }
+
       const newId = 'wallet_' + Date.now();
       wallets.push({
         id: newId,
@@ -3125,7 +3434,7 @@
         }
       } else {
         if (monthTx.length === 0) {
-          container.innerHTML = `<div class="empty-state">本月尚無紀錄<br>點擊右下角「+ 記一筆」開始記帳</div>`;
+          container.innerHTML = `<div class="empty-state">本月尚無紀錄<br>點擊「+ 記一筆」開始記帳</div>`;
         } else {
           const grouped = {};
           monthTx.forEach(t => {
@@ -3171,7 +3480,6 @@
     const searchClearEl = document.getElementById('searchClearBtn');
     const closeSearchBtn = document.getElementById('closeSearchBtn');
     const fabAddBtn = document.getElementById('openDrawerBtn');
-
     const monthPickerEl = document.querySelector('.month-picker');
 
     function switchTab(targetId) {
@@ -3181,7 +3489,6 @@
       document.querySelectorAll('.tab-page').forEach(p => {
         p.classList.toggle('active', p.id === targetId);
       });
-      // 右上角月份與「+ 記一筆」皆僅在收支明細分頁出現
       if (monthPickerEl) {
         monthPickerEl.classList.toggle('hidden', targetId !== 'page-list');
       }
@@ -3230,7 +3537,7 @@
       renderAll();
     });
 
-// ================= 消費分析雙分頁（支出 / 收入）與自訂時間區間 =================
+    // ================= 消費分析雙分頁（支出 / 收入）與自訂時間區間 =================
     let chartStartDate = '';
     let chartEndDate = '';
     let chartRangeInitialized = false;
@@ -3365,8 +3672,8 @@
     function renderChart() {
       syncChartDateInputs(false);
       const isExpense = chartType === 'expense';
-      document.getElementById('chartHeading').textContent = isExpense ? '支出分類佔比 (折合台幣)' : '收入分類佔比 (折合台幣)';
-      document.getElementById('chartTotalLabel').textContent = isExpense ? '區間總支出 (TWD)' : '區間總收入 (TWD)';
+      document.getElementById('chartHeading').textContent = isExpense ? '支出分類佔比' : '收入分類佔比';
+      document.getElementById('chartTotalLabel').textContent = isExpense ? '區間總支出' : '區間總收入';
 
       const records = transactions.filter(t => isDateInChartRange(t.date) && t.type === chartType);
       const totalTwd = records.reduce((s, t) => s + getTxTwdAmount(t), 0);
@@ -3843,11 +4150,7 @@
     btnSaveTx.addEventListener('mouseleave', cancelSaveHold);
     btnSaveTx.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    // 四則運算計算機鍵盤邏輯
-    document.getElementById('keypad').addEventListener('click', (e) => {
-      const btn = e.target.closest('.key-btn');
-      if (!btn) return;
-      const key = btn.getAttribute('data-key');
+    function handleKeypadInput(key) {
       const operators = ['+', '-', '*', '/'];
 
       if (key === 'C') {
@@ -3898,9 +4201,38 @@
       }
 
       updateAmountDisplay();
+    }
+
+    // 四則運算計算機鍵盤點擊邏輯
+    document.getElementById('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('.key-btn');
+      if (!btn) return;
+      handleKeypadInput(btn.getAttribute('data-key'));
     });
 
-// ================= 分類管理邏輯（支援新增與編輯） =================
+    // 電腦版實體鍵盤支援（開啟記帳視窗且未在輸入文字框時，可直接打數字與加減乘除）
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.overlay.open').forEach(ov => ov.classList.remove('open'));
+        return;
+      }
+      if (!document.getElementById('drawerOverlay').classList.contains('open')) return;
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA') return;
+
+      if (/^[0-9]$/.test(e.key) || ['+', '-', '*', '/', '.'].includes(e.key)) {
+        e.preventDefault();
+        handleKeypadInput(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleKeypadInput('DEL');
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleKeypadInput(hasOperator(exprStr) ? '=' : 'SAVE');
+      }
+    });
+
+    // ================= 分類管理邏輯（支援新增與編輯） =================
     let editingCatId = null;
 
     function resetCategoryForm() {
@@ -4018,7 +4350,6 @@
           target.color = pickedColor;
           saveCategories();
 
-          // 同步更新所有使用此分類的歷史明細備份名稱
           let txUpdated = false;
           transactions.forEach(t => {
             if (t.type === manageType && t.category === editingCatId) {
@@ -4063,54 +4394,6 @@
     });
     document.getElementById('catManagerOverlay').addEventListener('click', () => {
       resetCategoryForm();
-      document.getElementById('catManagerOverlay').classList.remove('open');
-    });
-
-    window.openCategoryManager = function(defaultType = 'expense') {
-      manageType = defaultType;
-      document.getElementById('newCatNameInput').value = '';
-      renderCategoryManager();
-      document.getElementById('catManagerOverlay').classList.add('open');
-    };
-
-    window.pickEmoji = function(em) {
-      pickedEmoji = em;
-      renderCategoryManager();
-    };
-
-    window.pickColor = function(col) {
-      pickedColor = col;
-      renderCategoryManager();
-    };
-
-    window.deleteCategory = function(id) {
-      const list = categories[manageType];
-      if (list.length <= 1) {
-        showToast('至少需保留 1 個分類');
-        return;
-      }
-      categories[manageType] = list.filter(c => c.id !== id);
-      saveCategories();
-      renderCategoryManager();
-      renderCategoryGrid();
-      renderAll();
-      scheduleAutoCloudSync();
-      showToast('已刪除分類');
-    };
-
-    document.querySelectorAll('[data-manage-type]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        manageType = btn.getAttribute('data-manage-type');
-        renderCategoryManager();
-      });
-    });
-
-
-    document.getElementById('btnOpenCatManager').addEventListener('click', () => openCategoryManager('expense'));
-    document.getElementById('closeCatManagerBtn').addEventListener('click', () => {
-      document.getElementById('catManagerOverlay').classList.remove('open');
-    });
-    document.getElementById('catManagerOverlay').addEventListener('click', () => {
       document.getElementById('catManagerOverlay').classList.remove('open');
     });
 
