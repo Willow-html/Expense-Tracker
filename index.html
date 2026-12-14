@@ -57,11 +57,11 @@
       --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
 
-    /* 四段字體大小倍率（小 = 預設 1.0） */
+    /* 四段字體大小倍率（小 = 預設 1.08） */
     html[data-font-size="sm"] { --font-scale: 1.08; }
     html[data-font-size="md"] { --font-scale: 1.16; }
     html[data-font-size="lg"] { --font-scale: 1.25; }
-    html[data-font-size="xl"] { --font-scale: 1.33; }
+    html[data-font-size="xl"] { --font-scale: 1.32; }
 
     * {
       box-sizing: border-box;
@@ -1803,7 +1803,7 @@
         <button class="nav-tab" data-target="page-backup">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
           <span>設定</span>
         </button>
@@ -3481,6 +3481,7 @@
     const closeSearchBtn = document.getElementById('closeSearchBtn');
     const fabAddBtn = document.getElementById('openDrawerBtn');
     const monthPickerEl = document.querySelector('.month-picker');
+    const mainScrollEl = document.querySelector('.main-scroll');
 
     function switchTab(targetId) {
       document.querySelectorAll('.nav-tab').forEach(b => {
@@ -3493,6 +3494,11 @@
         monthPickerEl.classList.toggle('hidden', targetId !== 'page-list');
       }
       fabAddBtn.classList.toggle('hidden', targetId !== 'page-list');
+
+      // 點擊「明細」分頁時自動平滑捲動回頂端
+      if (targetId === 'page-list' && mainScrollEl) {
+        mainScrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       if (targetId === 'page-chart') renderChart();
       if (targetId === 'page-wallet') renderWallets();
     }
