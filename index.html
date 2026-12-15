@@ -965,9 +965,26 @@
     .secondary-btn:hover:not(:disabled) {
       border-color: var(--text-muted);
     }
-    .secondary-btn:disabled, .primary-btn:disabled {
+    .secondary-btn:disabled, .primary-btn:disabled, .danger-solid-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+    }
+
+    .danger-solid-btn {
+      background: #DC2626;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: calc(12.5px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+    .danger-solid-btn:hover:not(:disabled) {
+      background: #B91C1C;
     }
 
     .action-card {
@@ -2098,7 +2115,7 @@
               <input type="url" id="gsheetUrlInput" class="meta-input" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
 
               <div class="cloud-actions">
-                <button type="button" class="primary-btn" id="btnPushCloud">立即上傳至雲端</button>
+                <button type="button" class="danger-btn" id="btnPushCloud">立即覆蓋雲端資料</button>
                 <button type="button" class="secondary-btn" id="btnPullCloud">立即雙向合併</button>
               </div>
             </div>
@@ -2284,11 +2301,37 @@
                 <strong style="color:var(--expense);">重置所有資料</strong>
                 <span>清除目前瀏覽器內的所有記帳紀錄</span>
               </div>
-              <button class="danger-btn" id="btnClearAll">清除資料</button>
+              <button class="danger-solid-btn" id="btnClearAll">清除資料</button>
             </div>
           </div>
         </section>
       </main>
+    </div>
+
+    <!-- 確認覆蓋雲端資料二次確認彈窗 -->
+    <div class="overlay center-modal" id="confirmCloudPushOverlay" style="z-index: 75;">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="action-badge" style="color:var(--expense);background:rgba(239,68,68,0.12);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <strong style="display:block;font-size:calc(16px * var(--font-scale));color:var(--expense);">確定要覆蓋雲端資料嗎？</strong>
+            <span id="confirmPushCountSub" style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">將上傳本機目前共 0 筆紀錄</span>
+          </div>
+        </div>
+        <p style="font-size:calc(13px * var(--font-scale));color:var(--text-secondary);line-height:1.5;">
+          此操作會<strong>直接以目前這台裝置的資料覆蓋</strong> Google 試算表備份，不會進行交叉比對。若另一台裝置有尚未合併的新紀錄將會遺失；若要整合多裝置紀錄，請改按「立即雙向合併」。
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="secondary-btn" id="btnCancelCloudPush" style="padding:10px;">取消</button>
+          <button type="button" class="danger-solid-btn" id="btnConfirmCloudPush" style="padding:10px;">確認覆蓋</button>
+        </div>
+      </div>
     </div>
 
     <!-- 建議手動備份提醒彈窗 -->
@@ -3023,7 +3066,7 @@
 
       const btnPush = document.getElementById('btnPushCloud');
       btnPush.disabled = true;
-      if (!silent) btnPush.textContent = '同步上傳中...';
+      if (!silent) btnPush.textContent = '覆蓋上傳中...';
 
       try {
         const res = await fetch(gsheetUrl, {
@@ -3038,16 +3081,16 @@
           gsheetLastSync = `${getTodayIso()} ${nowStr}`;
           localStorage.setItem(GSHEET_LAST_SYNC_KEY, gsheetLastSync);
           syncCloudUI();
-          if (!silent) showToast(`雲端上傳成功（共 ${data.count} 筆）`);
+          if (!silent) showToast(`已覆蓋雲端資料（共 ${data.count} 筆）`);
         } else {
           throw new Error(data.message || '同步失敗');
         }
       } catch (err) {
-        if (!silent) showToast('雲端同步失敗，請檢查網址與部署權限');
+        if (!silent) showToast('雲端覆蓋失敗，請檢查網址與部署權限');
       } finally {
         isCloudSyncing = false;
         btnPush.disabled = false;
-        btnPush.textContent = '立即上傳至雲端';
+        btnPush.textContent = '立即覆蓋雲端資料';
       }
     }
 
@@ -3196,7 +3239,28 @@
       }
     }
 
-    document.getElementById('btnPushCloud').addEventListener('click', () => pushToGoogleSheet(false));
+    // 覆蓋雲端資料二次確認視窗控制
+    function closeConfirmCloudPushModal() {
+      document.getElementById('confirmCloudPushOverlay').classList.remove('open');
+    }
+
+    document.getElementById('btnPushCloud').addEventListener('click', () => {
+      if (!gsheetUrl) {
+        showToast('請先輸入 Apps Script 網址');
+        return;
+      }
+      document.getElementById('confirmPushCountSub').textContent =
+        `將上傳本機目前共 ${transactions.length} 筆紀錄`;
+      document.getElementById('confirmCloudPushOverlay').classList.add('open');
+    });
+
+    document.getElementById('btnCancelCloudPush').addEventListener('click', closeConfirmCloudPushModal);
+    document.getElementById('confirmCloudPushOverlay').addEventListener('click', closeConfirmCloudPushModal);
+    document.getElementById('btnConfirmCloudPush').addEventListener('click', () => {
+      closeConfirmCloudPushModal();
+      pushToGoogleSheet(false);
+    });
+
     document.getElementById('btnPullCloud').addEventListener('click', () => pullFromGoogleSheet(false));
 
     // ================= 主題、字體大小與隱私遮罩 =================
