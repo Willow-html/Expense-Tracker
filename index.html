@@ -5156,7 +5156,7 @@
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
-      if (confirm('確定要清除目前瀏覽器內的所有記帳資料嗎？\n（不會刪除已同步至 Google 試算表的備份）')) {
+      if (confirm('確定要清除目前本機內的所有記帳資料嗎？\n（清除後在進行下一筆記帳前，不會刪除已同步至 Google 試算表的備份）')) {
         transactions = [];
         deletedIds = [];
         saveStorage();
