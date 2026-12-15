@@ -136,7 +136,7 @@
       font-size: calc(15px * var(--font-scale));
       color: var(--text-primary);
       text-align: center;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
       outline: none;
       transition: border-color 0.15s;
     }
@@ -1831,9 +1831,9 @@
       </div>
       <div>
         <div class="lock-title">日常記帳已鎖定</div>
-        <div class="lock-sub" style="margin-top:4px;">請輸入密碼以檢視收支明細與資產統計</div>
+        <div class="lock-sub" style="margin-top:4px;">請輸入 4–12 碼數字密碼以檢視收支明細</div>
       </div>
-      <input type="password" id="unlockPasscodeInput" class="lock-input" placeholder="請輸入密碼" autocomplete="current-password" />
+      <input type="password" id="unlockPasscodeInput" class="lock-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="請輸入數字密碼" autocomplete="current-password" />
       <div id="lockErrorMsg" class="lock-error"></div>
       <button type="button" id="btnUnlockApp" class="primary-btn" style="width:100%;padding:12px;font-size:calc(14px * var(--font-scale));">解鎖進入</button>
     </div>
@@ -2041,8 +2041,8 @@
 
               <!-- 狀態一：尚未設定密碼 -->
               <div id="passcodeSetupBox" style="display:flex;flex-direction:column;gap:8px;">
-                <input type="password" id="newPasscodeInput" class="meta-input" placeholder="設定新密碼（至少 4 碼）" autocomplete="new-password" />
-                <input type="password" id="confirmPasscodeInput" class="meta-input" placeholder="再次確認新密碼" autocomplete="new-password" />
+                <input type="password" id="newPasscodeInput" class="meta-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="設定新密碼（4–12 碼數字）" autocomplete="new-password" />
+                <input type="password" id="confirmPasscodeInput" class="meta-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="再次確認新密碼" autocomplete="new-password" />
                 <button type="button" class="primary-btn" id="btnEnablePasscode" style="width:100%;">啟用密碼鎖定</button>
               </div>
 
@@ -2055,9 +2055,9 @@
 
                 <!-- 變更密碼表單 -->
                 <div id="changePasscodeForm" style="display:none;flex-direction:column;gap:8px;padding-top:4px;">
-                  <input type="password" id="oldPasscodeForChange" class="meta-input" placeholder="輸入目前舊密碼" autocomplete="current-password" />
-                  <input type="password" id="updatedPasscodeInput" class="meta-input" placeholder="輸入新密碼（至少 4 碼）" autocomplete="new-password" />
-                  <input type="password" id="updatedPasscodeConfirm" class="meta-input" placeholder="再次確認新密碼" autocomplete="new-password" />
+                  <input type="password" id="oldPasscodeForChange" class="meta-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="輸入目前舊密碼" autocomplete="current-password" />
+                  <input type="password" id="updatedPasscodeInput" class="meta-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="輸入新密碼（4–12 碼數字）" autocomplete="new-password" />
+                  <input type="password" id="updatedPasscodeConfirm" class="meta-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="再次確認新密碼" autocomplete="new-password" />
                   <div class="cloud-actions">
                     <button type="button" class="secondary-btn" id="btnCancelChangePasscode">取消</button>
                     <button type="button" class="primary-btn" id="btnConfirmChangePasscode">儲存新密碼</button>
@@ -2066,7 +2066,7 @@
 
                 <!-- 關閉密碼驗證表單 -->
                 <div id="disablePasscodeForm" style="display:none;flex-direction:column;gap:8px;padding-top:4px;">
-                  <input type="password" id="oldPasscodeForDisable" class="meta-input" placeholder="輸入目前密碼以確認關閉" autocomplete="current-password" />
+                  <input type="password" id="oldPasscodeForDisable" class="meta-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="輸入目前密碼以確認關閉" autocomplete="current-password" />
                   <div class="cloud-actions">
                     <button type="button" class="secondary-btn" id="btnCancelDisablePasscode">取消</button>
                     <button type="button" class="danger-btn" id="btnConfirmDisablePasscode" style="border-radius:11px;padding:9px 10px;">確認關閉</button>
@@ -2571,7 +2571,11 @@
     const GSHEET_AUTO_KEY = 'mobile_expense_gsheet_auto_v1';
     const GSHEET_LAST_SYNC_KEY = 'mobile_expense_gsheet_lastsync_v1';
 
-    // ================= 密碼鎖定保護邏輯 =================
+    // ================= 密碼鎖定保護邏輯（限制 4–12 碼純數字） =================
+    function isValidNumericPasscode(str) {
+      return /^\d{4,12}$/.test(str);
+    }
+
     async function sha256Hex(str) {
       const encoder = new TextEncoder();
       const data = encoder.encode(str);
@@ -2608,7 +2612,7 @@
       const val = input.value;
 
       if (!val) {
-        err.textContent = '請輸入密碼';
+        err.textContent = '請輸入數字密碼';
         return;
       }
 
@@ -2640,7 +2644,7 @@
       if (hasPasscode) {
         badge.textContent = '已啟用';
         badge.classList.add('enabled');
-        desc.textContent = '重新開啟或點擊右上角鎖頭需驗證密碼';
+        desc.textContent = '重新開啟或點擊右上角鎖頭需驗證數字密碼';
       } else {
         badge.textContent = '未啟用';
         badge.classList.remove('enabled');
@@ -2671,8 +2675,8 @@
       const p1 = document.getElementById('newPasscodeInput').value;
       const p2 = document.getElementById('confirmPasscodeInput').value;
 
-      if (p1.length < 4) {
-        showToast('密碼長度至少需 4 個字元');
+      if (!isValidNumericPasscode(p1)) {
+        showToast('密碼必須為 4 到 12 碼純數字');
         return;
       }
       if (p1 !== p2) {
@@ -2716,8 +2720,8 @@
         showToast('目前舊密碼不正確');
         return;
       }
-      if (newVal.length < 4) {
-        showToast('新密碼長度至少需 4 個字元');
+      if (!isValidNumericPasscode(newVal)) {
+        showToast('新密碼必須為 4 到 12 碼純數字');
         return;
       }
       if (newVal !== confirmVal) {
@@ -4172,7 +4176,7 @@
 
       const records = transactions.filter(t => isDateInChartRange(t.date) && t.type === chartType);
       const totalTwd = records.reduce((s, t) => s + getTxTwdAmount(t), 0);
-      document.getElementById('chartTotal').textContent = formatMoney(totalTwd, 'NT$');
+      document.getElementById('chartTotal').textContent = hideSummary ? '$******' : formatMoney(totalTwd, 'NT$');
 
       const map = {};
       records.forEach(t => {
@@ -4233,7 +4237,7 @@
             <div class="cat-bar-head">
               <span>${item.icon} ${safeName} (${pct}%)</span>
               <div class="cat-bar-right">
-                <span>${formatMoney(item.val, 'NT$')}</span>
+                <span>${hideSummary ? '$*****' : formatMoney(item.val, 'NT$')}</span>
                 <span class="cat-bar-arrow">&gt;</span>
               </div>
             </div>
