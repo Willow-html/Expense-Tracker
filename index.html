@@ -1914,12 +1914,12 @@
         </button>
 
         <div class="month-picker">
-          <button class="arrow-btn" id="prevMonth" aria-label="上個月">&lt;</button>
+          <button class="arrow-btn" id="prevMonth" aria-label="上個月">◁</button>
           <button class="month-jump-btn" id="openMonthJumpBtn" title="快速選擇年份與月份">
             <span id="currentMonthLabel">2026年 12月</span>
-            <span style="font-size:10px;opacity:0.75;">▾</span>
+            <!--<span style="font-size:10px;opacity:0.75;">▾</span>-->
           </button>
-          <button class="arrow-btn" id="nextMonth" aria-label="下個月">&gt;</button>
+          <button class="arrow-btn" id="nextMonth" aria-label="下個月">▷</button>
         </div>
       </div>
     </header>
@@ -2391,9 +2391,9 @@
     <div class="overlay center-modal" id="monthJumpOverlay" style="z-index: 55;">
       <div class="modal-card" onclick="event.stopPropagation()">
         <div class="year-nav">
-          <button type="button" class="icon-btn" id="jumpPrevYear" aria-label="上一年">&lt;</button>
+          <button type="button" class="icon-btn" id="jumpPrevYear" aria-label="上一年">◀</button>
           <strong id="jumpYearLabel">2026 年</strong>
-          <button type="button" class="icon-btn" id="jumpNextYear" aria-label="下一年">&gt;</button>
+          <button type="button" class="icon-btn" id="jumpNextYear" aria-label="下一年">▶</button>
         </div>
         <div class="month-grid" id="monthGrid"></div>
         <div style="display:flex;justify-content:space-between;gap:8px;">
