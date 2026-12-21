@@ -1410,17 +1410,49 @@
       cursor: pointer;
     }
 
-    .meta-row { display: grid; grid-template-columns: 136px 1fr; gap: 8px; }
+    .meta-row { display: grid; grid-template-columns: 142px 1fr; gap: 8px; }
 
-    .date-field-wrap {
-      position: relative;
+    .date-stepper {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 8px 10px;
+      padding: 0 3px;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .date-step-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 800;
+      width: 24px;
+      height: 100%;
+      min-height: 36px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      border-radius: 8px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .date-step-btn:active {
+      background: var(--bg-card-secondary);
+      color: var(--text-primary);
+    }
+
+    .date-field-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 2px;
       color: var(--text-primary);
       cursor: pointer;
     }
@@ -1429,12 +1461,6 @@
       font-weight: 500;
       letter-spacing: -0.2px;
       white-space: nowrap;
-    }
-    .date-cal-icon {
-      color: var(--text-primary);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
     }
     .date-native-overlay {
       position: absolute;
@@ -2115,7 +2141,7 @@
               <input type="url" id="gsheetUrlInput" class="meta-input" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
 
               <div class="cloud-actions">
-                <button type="button" class="danger-btn" id="btnPushCloud">立即覆蓋雲端資料</button>
+                <button type="button" class="danger-solid-btn" id="btnPushCloud">立即覆蓋雲端資料</button>
                 <button type="button" class="secondary-btn" id="btnPullCloud">立即雙向合併</button>
               </div>
             </div>
@@ -2301,7 +2327,7 @@
                 <strong style="color:var(--expense);">重置所有資料</strong>
                 <span>清除目前瀏覽器內的所有記帳紀錄</span>
               </div>
-              <button class="danger-solid-btn" id="btnClearAll">清除資料</button>
+              <button class="danger-btn" id="btnClearAll">清除資料</button>
             </div>
           </div>
         </section>
@@ -2488,17 +2514,13 @@
         </div>
 
         <div class="meta-row">
-          <div class="date-field-wrap" id="dateFieldWrap">
-            <span class="date-display-text" id="txDateDisplay">2026/12/13</span>
-            <span class="date-cal-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2.5"/>
-                <line x1="16" y1="2" x2="16" y2="6"/>
-                <line x1="8" y1="2" x2="8" y2="6"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
-              </svg>
-            </span>
-            <input type="date" id="txDate" class="date-native-overlay" aria-label="選擇日期" />
+          <div class="date-stepper">
+            <button type="button" class="date-step-btn" id="btnPrevTxDate" aria-label="前一天">&lt;</button>
+            <div class="date-field-wrap" id="dateFieldWrap">
+              <span class="date-display-text" id="txDateDisplay">2026/12/21</span>
+              <input type="date" id="txDate" class="date-native-overlay" aria-label="選擇日期" />
+            </div>
+            <button type="button" class="date-step-btn" id="btnNextTxDate" aria-label="後一天">&gt;</button>
           </div>
           <input type="text" id="txNote" class="meta-input" placeholder="輸入備註（選填）" autocomplete="off" />
         </div>
@@ -4541,6 +4563,25 @@
       }
     });
 
+    function shiftTxDate(deltaDays) {
+      const input = document.getElementById('txDate');
+      const baseStr = input.value || getTodayIso();
+      const [y, m, d] = baseStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      input.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      syncDateDisplay();
+    }
+
+    document.getElementById('btnPrevTxDate').addEventListener('click', (e) => {
+      e.stopPropagation();
+      shiftTxDate(-1);
+    });
+    document.getElementById('btnNextTxDate').addEventListener('click', (e) => {
+      e.stopPropagation();
+      shiftTxDate(1);
+    });
+
     function openDrawer(tx = null, presetWalletId = '') {
       renderCurrencySelect();
       if (tx) {
@@ -5156,7 +5197,7 @@
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
-      if (confirm('確定要清除目前本機內的所有記帳資料嗎？\n（清除後在進行下一筆記帳前，不會刪除已同步至 Google 試算表的備份）')) {
+      if (confirm('確定要清除目前瀏覽器內的所有記帳資料嗎？\n（不會刪除已同步至 Google 試算表的備份）')) {
         transactions = [];
         deletedIds = [];
         saveStorage();
