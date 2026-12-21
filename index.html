@@ -1410,17 +1410,17 @@
       cursor: pointer;
     }
 
-    .meta-row { display: grid; grid-template-columns: 142px 1fr; gap: 8px; }
+    .meta-row { display: grid; grid-template-columns: 154px 1fr; gap: 8px; }
 
     .date-stepper {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 0 3px;
-      gap: 2px;
+      padding: 0 6px;
+      gap: 0.5ch; /* 精準等於一格半形空格的寬度 */
       min-width: 0;
     }
 
@@ -1428,9 +1428,9 @@
       background: none;
       border: none;
       color: var(--text-secondary);
-      font-size: calc(15px * var(--font-scale));
-      font-weight: 800;
-      width: 24px;
+      font-size: calc(11px * var(--font-scale)); /* 實心三角形視覺較大，調小一點更協調 */
+      line-height: 1;
+      width: 22px;
       height: 100%;
       min-height: 36px;
       display: grid;
@@ -1447,15 +1447,16 @@
 
     .date-field-wrap {
       position: relative;
-      flex: 1;
+      flex: 0 0 auto; /* 不過度拉伸，讓日期緊貼左右間距 */
       min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 2px;
+      padding: 8px 0;
       color: var(--text-primary);
       cursor: pointer;
     }
+	
     .date-display-text {
       font-size: calc(13px * var(--font-scale));
       font-weight: 500;
@@ -2515,12 +2516,12 @@
 
         <div class="meta-row">
           <div class="date-stepper">
-            <button type="button" class="date-step-btn" id="btnPrevTxDate" aria-label="前一天">&lt;</button>
+            <button type="button" class="date-step-btn" id="btnPrevTxDate" aria-label="前一天">◀</button>
             <div class="date-field-wrap" id="dateFieldWrap">
               <span class="date-display-text" id="txDateDisplay">2026/12/21</span>
               <input type="date" id="txDate" class="date-native-overlay" aria-label="選擇日期" />
             </div>
-            <button type="button" class="date-step-btn" id="btnNextTxDate" aria-label="後一天">&gt;</button>
+            <button type="button" class="date-step-btn" id="btnNextTxDate" aria-label="後一天">▶</button>
           </div>
           <input type="text" id="txNote" class="meta-input" placeholder="輸入備註（選填）" autocomplete="off" />
         </div>
