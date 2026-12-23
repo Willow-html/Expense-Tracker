@@ -3392,7 +3392,16 @@
     function getMonthKey(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
-
+	
+    function formatDateWithWeekday(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return `${dateStr} ${weekdays[dt.getDay()]}`;
+    }
+	
+	
     function getCategoryMeta(type, id, fallbackName = '已移除分類') {
       const found = (categories[type] || []).find(c => c.id === id);
       if (found) return found;
@@ -4005,7 +4014,7 @@
             const rows = items.map(buildTxItemHtml).join('');
             return `
               <div class="section-title">
-                <span>📅 ${date}</span>
+                <span>📅 ${formatDateWithWeekday(date)}</span>
                 <span>${items.length} 筆</span>
               </div>
               <div class="tx-group">${rows}</div>
@@ -4033,7 +4042,7 @@
 
             return `
               <div class="section-title">
-                <span>${date}</span>
+                <span>${formatDateWithWeekday(date)}</span>
                 <span>${daySumTwd >= 0 ? '+' : ''}NT$${Math.round(daySumTwd).toLocaleString('zh-TW')}</span>
               </div>
               <div class="tx-group">${rows}</div>
