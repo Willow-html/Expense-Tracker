@@ -1615,12 +1615,13 @@
       <nav class="bottom-nav">
         <button class="fab-add" id="openDrawerBtn">+ 記一筆</button>
 
-        <button class="nav-tab active" data-target="page-list">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
-            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+        <button class="nav-tab" data-target="page-wallet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+            <path d="M16 3H5a2 2 0 0 0-2 2v2h15V5a2 2 0 0 0-2-2z"/>
+            <circle cx="17" cy="14" r="1.2"/>
           </svg>
-          <span>明細</span>
+          <span>產品</span>
         </button>
 
         <button class="nav-tab" data-target="page-chart">
@@ -1630,21 +1631,20 @@
           <span>分析</span>
         </button>
 
+        <button class="nav-tab active" data-target="page-list">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+          <span>明細</span>
+        </button>
+
         <button class="nav-tab" data-target="page-reconcile">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="5" width="20" height="14" rx="2"/>
             <line x1="2" y1="10" x2="22" y2="10"/>
           </svg>
-          <span>對帳</span>
-        </button>
-
-        <button class="nav-tab" data-target="page-wallet">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
-            <path d="M16 3H5a2 2 0 0 0-2 2v2h15V5a2 2 0 0 0-2-2z"/>
-            <circle cx="17" cy="14" r="1.2"/>
-          </svg>
-          <span>產品</span>
+          <span>卡務</span>
         </button>
 
         <button class="nav-tab" data-target="page-backup">
@@ -1655,6 +1655,7 @@
           <span>設定</span>
         </button>
       </nav>
+
 
       <!-- 主內容區 -->
       <main class="main-scroll">
@@ -1853,54 +1854,93 @@
           </div>
         </section>
 
-        <!-- 分頁 3：信用卡對帳 -->
+            <!-- 分頁 3：卡務（各卡總覽 + 帳單對帳 雙卡片切換） -->
         <section id="page-reconcile" class="tab-page">
-          <div class="reconcile-stats-grid">
-            <div class="reconcile-stat-card">
-              <div class="reconcile-stat-icon" style="background:rgba(245,158,11,0.14);color:#D97706;">⏳</div>
-              <div class="reconcile-stat-info">
-                <span>待核對入帳</span>
-                <strong id="reconcilePendingCount">0</strong>
+          <div class="card-box" style="padding:10px 14px;margin-bottom:12px;">
+            <div class="chart-tabs" style="margin-bottom:0;">
+              <button type="button" class="chart-tab-btn active" data-reconcile-tab="overview">各卡總覽</button>
+              <button type="button" class="chart-tab-btn" data-reconcile-tab="statement">帳單對帳</button>
+            </div>
+          </div>
+
+			<!-- 子分頁 A：各張信用卡總支出與明細 -->
+          <div id="reconcileOverviewPanel">
+            <div class="wallet-summary-card">
+              <div class="wallet-summary-info">
+                <span id="cardGrandTotalLabel">信用卡區間總支出</span>
+                <strong id="cardGrandTotal">NT$0</strong>
+              </div>
+              <button type="button" class="wallet-add-pill" id="btnOpenCardManagerTop">+ 管理卡片</button>
+            </div>
+
+            <!-- 自訂日期區間篩選列 -->
+            <div class="chart-range-bar" style="margin-bottom:10px;">
+              <input type="date" id="cardStartDate" class="chart-range-input" aria-label="信用卡統計開始日期" />
+              <span class="chart-range-sep">至</span>
+              <input type="date" id="cardEndDate" class="chart-range-input" aria-label="信用卡統計結束日期" />
+              <button type="button" class="chart-range-reset" id="btnCardCurrentMonth">當月</button>
+              <button type="button" class="chart-range-reset" id="btnCardResetAll">全部</button>
+            </div>
+
+            <div class="section-title">
+              <span>常用信用卡</span>
+              <span id="cardTotalCount">0 張卡片</span>
+            </div>
+
+            <div id="cardOverviewGrid" class="wallet-grid"></div>
+          </div>
+
+
+          <!-- 子分頁 B：原本的 PDF 對帳單功能 -->
+          <div id="reconcileStatementPanel" style="display:none;">
+            <div class="reconcile-stats-grid">
+              <div class="reconcile-stat-card">
+                <div class="reconcile-stat-icon" style="background:rgba(245,158,11,0.14);color:#D97706;">⏳</div>
+                <div class="reconcile-stat-info">
+                  <span>待核對入帳</span>
+                  <strong id="reconcilePendingCount">0</strong>
+                </div>
+              </div>
+              <div class="reconcile-stat-card">
+                <div class="reconcile-stat-icon" style="background:rgba(16,185,129,0.14);color:var(--income);">✓</div>
+                <div class="reconcile-stat-info">
+                  <span>已配對／已處理</span>
+                  <strong id="reconcileDoneCount">0</strong>
+                </div>
               </div>
             </div>
-            <div class="reconcile-stat-card">
-              <div class="reconcile-stat-icon" style="background:rgba(16,185,129,0.14);color:var(--income);">✓</div>
-              <div class="reconcile-stat-info">
-                <span>已配對／已處理</span>
-                <strong id="reconcileDoneCount">0</strong>
+
+            <div class="reconcile-upload-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:calc(14.5px * var(--font-scale));">匯入信用卡 PDF 對帳單</strong>
+                <button type="button" class="secondary-btn" id="btnOpenCardManager" style="padding:5px 10px;">管理信用卡</button>
               </div>
+
+              <div class="reconcile-row-2">
+                <select id="reconcileCardSelect" class="meta-input" aria-label="選擇對帳信用卡"></select>
+                <input type="password" id="pdfPasswordInput" class="meta-input" placeholder="PDF 密碼（選填）" autocomplete="off" />
+              </div>
+
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="primary-btn" id="btnTriggerPdfUpload" style="flex:1;padding:10px;">上傳 PDF 並自動對帳</button>
+                <button type="button" class="secondary-btn" id="btnReRunMatch" title="重新與目前記帳紀錄比對">重新比對</button>
+                <button type="button" class="danger-btn" id="btnClearReconcileList" title="清空對帳暫存列表">清空</button>
+              </div>
+              <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" style="display:none;" />
+              <div id="pdfParseStatus" style="font-size:calc(11.5px * var(--font-scale));color:var(--text-secondary);">檔案與密碼僅在瀏覽器本機解密解析，不會上傳至任何伺服器。</div>
             </div>
+
+            <div class="reconcile-filter-bar" id="reconcileFilterBar">
+              <button type="button" class="reconcile-chip active" data-rfilter="all">全部 <span id="rCountAll">0</span></button>
+              <button type="button" class="reconcile-chip" data-rfilter="unmatched">未配對到帳 <span id="rCountUnmatched">0</span></button>
+              <button type="button" class="reconcile-chip" data-rfilter="matched">已配對 <span id="rCountMatched">0</span></button>
+              <button type="button" class="reconcile-chip" data-rfilter="added">已補記 <span id="rCountAdded">0</span></button>
+            </div>
+
+            <div id="reconcileListContainer"></div>
           </div>
-
-          <div class="reconcile-upload-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:calc(14.5px * var(--font-scale));">匯入信用卡 PDF 對帳單</strong>
-              <button type="button" class="secondary-btn" id="btnOpenCardManager" style="padding:5px 10px;">管理信用卡</button>
-            </div>
-
-            <div class="reconcile-row-2">
-              <select id="reconcileCardSelect" class="meta-input" aria-label="選擇對帳信用卡"></select>
-              <input type="password" id="pdfPasswordInput" class="meta-input" placeholder="PDF 密碼（選填）" autocomplete="off" />
-            </div>
-
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button type="button" class="primary-btn" id="btnTriggerPdfUpload" style="flex:1;padding:10px;">上傳 PDF 並自動對帳</button>
-              <button type="button" class="secondary-btn" id="btnReRunMatch" title="重新與目前記帳紀錄比對">重新比對</button>
-              <button type="button" class="danger-btn" id="btnClearReconcileList" title="清空對帳暫存列表">清空</button>
-            </div>
-            <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" style="display:none;" />
-            <div id="pdfParseStatus" style="font-size:calc(11.5px * var(--font-scale));color:var(--text-secondary);">檔案與密碼僅在瀏覽器本機解密解析，不會上傳至任何伺服器。</div>
-          </div>
-
-          <div class="reconcile-filter-bar" id="reconcileFilterBar">
-            <button type="button" class="reconcile-chip active" data-rfilter="all">全部 <span id="rCountAll">0</span></button>
-            <button type="button" class="reconcile-chip" data-rfilter="unmatched">未配對到帳 <span id="rCountUnmatched">0</span></button>
-            <button type="button" class="reconcile-chip" data-rfilter="matched">已配對 <span id="rCountMatched">0</span></button>
-            <button type="button" class="reconcile-chip" data-rfilter="added">已補記 <span id="rCountAdded">0</span></button>
-          </div>
-
-          <div id="reconcileListContainer"></div>
         </section>
+
 
         <!-- 分頁 4：產品（專項產品累計卡片） -->
         <section id="page-wallet" class="tab-page">
@@ -3021,9 +3061,149 @@
       saveReconcileItems();
       renderReconcilePage();
     }
+	
+    let reconcileSubTab = 'overview';
+
+    function switchReconcileSubTab(tabKey) {
+      reconcileSubTab = tabKey === 'statement' ? 'statement' : 'overview';
+      document.querySelectorAll('[data-reconcile-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-reconcile-tab') === reconcileSubTab);
+      });
+      document.getElementById('reconcileOverviewPanel').style.display = reconcileSubTab === 'overview' ? 'block' : 'none';
+      document.getElementById('reconcileStatementPanel').style.display = reconcileSubTab === 'statement' ? 'block' : 'none';
+      if (reconcileSubTab === 'overview') renderCardOverview();
+    }
+
+    document.querySelectorAll('[data-reconcile-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchReconcileSubTab(btn.getAttribute('data-reconcile-tab')));
+    });
+
+    document.getElementById('btnOpenCardManagerTop').addEventListener('click', openCardManager);
+
+    let cardStartDate = '';
+    let cardEndDate = '';
+
+    function isDateInCardRange(dateStr) {
+      if (!dateStr) return false;
+      if (cardStartDate && dateStr < cardStartDate) return false;
+      if (cardEndDate && dateStr > cardEndDate) return false;
+      return true;
+    }
+
+    document.getElementById('cardStartDate').addEventListener('change', (e) => {
+      cardStartDate = e.target.value;
+      if (cardStartDate && cardEndDate && cardStartDate > cardEndDate) {
+        cardEndDate = cardStartDate;
+        document.getElementById('cardEndDate').value = cardEndDate;
+      }
+      renderCardOverview();
+    });
+
+    document.getElementById('cardEndDate').addEventListener('change', (e) => {
+      cardEndDate = e.target.value;
+      if (cardStartDate && cardEndDate && cardEndDate < cardStartDate) {
+        cardStartDate = cardEndDate;
+        document.getElementById('cardStartDate').value = cardStartDate;
+      }
+      renderCardOverview();
+    });
+
+    document.getElementById('btnCardResetAll').addEventListener('click', () => {
+      cardStartDate = '';
+      cardEndDate = '';
+      document.getElementById('cardStartDate').value = '';
+      document.getElementById('cardEndDate').value = '';
+      renderCardOverview();
+      showToast('已顯示所有歷史累計');
+    });
+	
+	document.getElementById('btnCardCurrentMonth').addEventListener('click', () => {
+      const today = new Date();
+      const targetYear = today.getMonth() === 0 ? today.getFullYear() - 1 : today.getFullYear();
+      const targetMonth = today.getMonth() === 0 ? 11 : today.getMonth() - 1;
+      const lastDayOfPrevMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const prevDay = Math.min(today.getDate(), lastDayOfPrevMonth);
+      const prevMonth = new Date(targetYear, targetMonth, prevDay);
+
+      const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      cardStartDate = fmt(prevMonth);
+      cardEndDate = fmt(today);
+      document.getElementById('cardStartDate').value = cardStartDate;
+      document.getElementById('cardEndDate').value = cardEndDate;
+      renderCardOverview();
+      showToast('已切換為近一個月區間');
+    });
+
+
+    function renderCardOverview() {
+      const container = document.getElementById('cardOverviewGrid');
+      const countEl = document.getElementById('cardTotalCount');
+      const grandTotalEl = document.getElementById('cardGrandTotal');
+      const labelEl = document.getElementById('cardGrandTotalLabel');
+      if (!container) return;
+
+      const hasRange = Boolean(cardStartDate || cardEndDate);
+      if (labelEl) {
+        labelEl.textContent = hasRange ? '信用卡區間總支出' : '信用卡累計總支出';
+      }
+
+      countEl.textContent = `${creditCards.length} 張卡片`;
+      let grandTotalTwd = 0;
+
+      const html = creditCards.map(c => {
+        const matched = transactions.filter(t =>
+          t.type === 'expense' &&
+          t.cardId === c.id &&
+          isDateInCardRange(t.date)
+        );
+        const sumTwd = matched.reduce((acc, t) => acc + getTxTwdAmount(t), 0);
+        grandTotalTwd += sumTwd;
+        const latestDate = matched.length > 0
+          ? matched.map(t => t.date).sort().reverse()[0].replace(/-/g, '/')
+          : '尚無紀錄';
+
+        return `
+          <div class="wallet-card-item" onclick="openCardDetailDrawer('${escapeHtml(c.id)}')">
+            <div class="wallet-accent-bar" style="background:${c.color};"></div>
+            <div class="wallet-card-left">
+              <div class="wallet-icon-box" style="color:${c.color};">💳</div>
+              <div class="wallet-meta">
+                <div class="wallet-name">${escapeHtml(c.name)}${c.last4 ? ` (${escapeHtml(c.last4)})` : ''}</div>
+                <div class="wallet-sub">共 ${matched.length} 筆 · 最近：${latestDate}</div>
+              </div>
+            </div>
+            <div class="wallet-card-right">
+              <div class="wallet-total-amt">${hideSummary ? '$******' : formatMoney(sumTwd, 'NT$')}</div>
+              <div class="wallet-total-label">查看明細 &gt;</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grandTotalEl.textContent = hideSummary ? '$*******' : formatMoney(grandTotalTwd, 'NT$');
+      container.innerHTML = creditCards.length === 0
+        ? `<div class="empty-state" style="grid-column:1/-1;">尚未新增任何信用卡<br>點擊右上角「+ 管理卡片」建立</div>`
+        : html;
+    }
+
+    window.openCardDetailDrawer = function(cardId) {
+      const c = getCardMeta(cardId);
+      if (!c) return;
+      const items = transactions.filter(t =>
+        t.type === 'expense' &&
+        t.cardId === cardId &&
+        isDateInCardRange(t.date)
+      );
+      const rangeText = (cardStartDate || cardEndDate)
+        ? ` (${(cardStartDate || '起').replace(/-/g, '/')}～${(cardEndDate || '今').replace(/-/g, '/')})`
+        : '';
+      openTxDrawerWithList(`💳 ${c.name}${c.last4 ? ` (${c.last4})` : ''}${rangeText}`, c.color, items, 'expense');
+    };
+
 
     function renderReconcilePage() {
       renderCardSelects();
+	  renderCardOverview();
       const pendingCount = reconcileItems.filter(i => i.status === 'unmatched').length;
       const doneCount = reconcileItems.filter(i => i.status === 'matched' || i.status === 'added').length;
       const matchedCount = reconcileItems.filter(i => i.status === 'matched').length;
