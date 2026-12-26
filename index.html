@@ -1603,7 +1603,7 @@
             <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
           </svg>
         </span>
-        <input type="text" id="searchInput" class="search-input" placeholder="搜尋所有月份明細（如：油資、富邦、薪資）" />
+        <input type="text" id="searchInput" class="search-input" placeholder="搜尋所有月份明細（如：油資、富邦、2330、100）" />
         <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="清除文字">✕</button>
       </div>
       <button type="button" id="closeSearchBtn" class="search-cancel-btn">取消</button>
@@ -1621,7 +1621,7 @@
             <path d="M16 3H5a2 2 0 0 0-2 2v2h15V5a2 2 0 0 0-2-2z"/>
             <circle cx="17" cy="14" r="1.2"/>
           </svg>
-          <span>產品</span>
+          <span>資產</span>
         </button>
 
         <button class="nav-tab" data-target="page-reconcile">
@@ -1697,8 +1697,8 @@
         <section id="page-chart" class="tab-page">
           <div class="card-box" style="padding-bottom:14px;">
             <div class="chart-tabs chart-tabs-3">
-              <button type="button" class="chart-tab-btn active" data-chart-type="expense">支出分析</button>
-              <button type="button" class="chart-tab-btn" data-chart-type="income">收入分析</button>
+              <button type="button" class="chart-tab-btn active" data-chart-type="expense">支出</button>
+              <button type="button" class="chart-tab-btn" data-chart-type="income">收入</button>
               <button type="button" class="chart-tab-btn" data-chart-type="tracking">追蹤</button>
             </div>
 
@@ -1942,22 +1942,51 @@
         </section>
 
 
-        <!-- 分頁 4：產品（專項產品累計卡片） -->
+		<!-- 分頁 4：資產（產品 + 股票 雙分頁） -->
         <section id="page-wallet" class="tab-page">
-          <div class="wallet-summary-card">
-            <div class="wallet-summary-info">
-              <span>產品專項總累計</span>
-              <strong id="walletGrandTotal">NT$0</strong>
+          <div class="card-box" style="padding:10px 14px;margin-bottom:12px;">
+            <div class="chart-tabs" style="margin-bottom:0;">
+              <button type="button" class="chart-tab-btn active" data-asset-tab="product">產品</button>
+              <button type="button" class="chart-tab-btn" data-asset-tab="stock">投資</button>
             </div>
-            <button type="button" class="wallet-add-pill" id="btnOpenWalletManager">+ 新增卡片</button>
           </div>
 
-          <div class="section-title">
-            <span>專項產品卡片</span>
-            <span id="walletCardCount">0 張卡片</span>
+          <!-- 子分頁 A：產品 -->
+          <div id="assetProductPanel">
+            <div class="wallet-summary-card">
+              <div class="wallet-summary-info">
+                <span>產品專項總累計</span>
+                <strong id="walletGrandTotal">NT$0</strong>
+              </div>
+              <button type="button" class="wallet-add-pill" id="btnOpenWalletManager">+ 新增卡片</button>
+            </div>
+
+            <div class="section-title">
+              <span>專項產品卡片</span>
+              <span id="walletCardCount">0 張卡片</span>
+            </div>
+
+            <div id="walletListContainer" class="wallet-grid"></div>
           </div>
 
-          <div id="walletListContainer" class="wallet-grid"></div>
+          <!-- 子分頁 B：股票 -->
+          <div id="assetStockPanel" style="display:none;">
+            <div class="wallet-summary-card">
+              <div class="wallet-summary-info">
+                <span>投資累計淨現金流（賣出−買入）</span>
+                <strong id="stockGrandNet">NT$0</strong>
+                <span id="stockGrandSub" style="margin-top:4px;margin-bottom:0;font-size:calc(11px * var(--font-scale));color:#CBD5E1;">買入 NT$0 · 賣出 NT$0</span>
+              </div>
+              <button type="button" class="wallet-add-pill" id="btnOpenStockManager">+ 管理投資</button>
+            </div>
+
+            <div class="section-title">
+              <span>投資標的</span>
+              <span id="stockTotalCount">0 檔投資</span>
+            </div>
+
+            <div id="stockListContainer" class="wallet-grid"></div>
+          </div>
         </section>
 
         <!-- 分頁 5：設定與備份 -->
@@ -2137,6 +2166,19 @@
                 <div class="action-text">
                   <strong>多幣別與預設匯率設定</strong>
                   <span>自訂日圓、美金等幣別符號與匯率</span>
+                </div>
+              </div>
+              <span style="color:var(--text-secondary);font-weight:700;">&gt;</span>
+            </button>
+
+            <button class="action-card" id="btnOpenRecurringManager">
+              <div class="action-left">
+                <div class="action-badge">
+                  <span style="font-size:18px;">🔁</span>
+                </div>
+                <div class="action-text">
+                  <strong>固定收支設定</strong>
+                  <span id="recurringSummaryDesc">設定每月固定日期或固定區間的收入／支出</span>
                 </div>
               </div>
               <span style="color:var(--text-secondary);font-weight:700;">&gt;</span>
@@ -2391,7 +2433,68 @@
         <div class="manage-list" id="cardManageList"></div>
       </div>
     </div>
+	
+	<!-- 股票：單一標的買賣明細抽屜 -->
+    <div class="overlay" id="stockDetailOverlay" style="z-index: 48;">
+      <div class="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span id="stockDetailDot" class="color-dot" style="width:12px;height:12px;flex-shrink:0;"></span>
+            <strong id="stockDetailTitle" style="font-size:calc(16px * var(--font-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📈 台積電 (2330)</strong>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" class="primary-btn" id="btnStockQuickBuy" style="padding:6px 10px;background:var(--expense);">+ 買入</button>
+            <button type="button" class="primary-btn" id="btnStockQuickSell" style="padding:6px 10px;background:var(--income);">+ 賣出</button>
+            <button class="icon-btn" id="closeStockDetailBtn" aria-label="關閉">✕</button>
+          </div>
+        </div>
+        <div class="cat-detail-summary">
+          <span id="stockDetailCount" style="color:var(--text-secondary);">共 0 筆交易</span>
+          <span id="stockDetailNet" style="color:var(--text-primary);">淨額 NT$0</span>
+        </div>
+        <div class="cat-detail-list" id="stockDetailList"></div>
+      </div>
+    </div>
 
+    <!-- 股票管理抽屜 -->
+    <div class="overlay" id="stockManagerOverlay" style="z-index: 63;">
+      <div class="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header">
+          <strong style="font-size:calc(16px * var(--font-scale));">管理投資標的</strong>
+          <button class="icon-btn" id="closeStockManagerBtn" aria-label="關閉">✕</button>
+        </div>
+
+        <div class="add-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="stockFormTitle" style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增投資標的</span>
+            <button type="button" id="btnCancelEditStock" style="display:none;background:none;border:none;color:var(--text-secondary);font-size:calc(12px * var(--font-scale));font-weight:700;cursor:pointer;">取消編輯</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 100px;gap:8px;">
+            <input type="text" id="newStockNameInput" class="meta-input" maxlength="16" placeholder="投資名稱（如：台積電）" />
+            <input type="text" id="newStockCodeInput" class="meta-input" maxlength="10" placeholder="代號（2330）" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="newStockTypeSelect" class="meta-input" aria-label="投資類型">
+              <option value="股票">股票</option>
+              <option value="ETF">ETF</option>
+              <option value="基金">基金</option>
+              <option value="槓桿">槓桿</option>
+              <option value="__CUSTOM__">自訂...</option>
+            </select>
+            <input type="text" id="newStockCustomTypeInput" class="meta-input" maxlength="8" placeholder="自訂類型名稱" style="display:none;" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">代表色</span>
+            <div class="color-picker" id="stockColorPicker"></div>
+          </div>
+          <button type="button" class="primary-btn" id="btnAddStock">新增投資</button>
+        </div>
+
+        <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);margin-top:2px;">現有投資（刪除不會影響既有明細）</div>
+        <div class="manage-list" id="stockManageList"></div>
+      </div>
+    </div>
+	
     <!-- 產品卡片管理抽屜 -->
     <div class="overlay" id="walletManagerOverlay" style="z-index: 62;">
       <div class="drawer" onclick="event.stopPropagation()">
@@ -2458,15 +2561,21 @@
 
         <div class="cat-grid" id="categoryGrid"></div>
 
-        <!-- 產品卡片與信用卡關聯選單（僅支出顯示） -->
-        <div class="assign-grid-2" id="expenseAssignGrid">
-          <div class="wallet-assign-bar">
-            <span class="wallet-assign-label">信用卡</span>
-            <select id="txCardSelect" class="wallet-assign-select" aria-label="選擇信用卡"></select>
+		<!-- 產品卡片、信用卡與股票關聯選單 -->
+        <div id="txAssignWrap" style="display:flex;flex-direction:column;gap:6px;">
+          <div class="assign-grid-2" id="expenseAssignGrid">
+            <div class="wallet-assign-bar">
+              <span class="wallet-assign-label">信用卡</span>
+              <select id="txCardSelect" class="wallet-assign-select" aria-label="選擇信用卡"></select>
+            </div>
+            <div class="wallet-assign-bar">
+              <span class="wallet-assign-label">產品</span>
+              <select id="txWalletSelect" class="wallet-assign-select" aria-label="選擇產品卡片"></select>
+            </div>
           </div>
-          <div class="wallet-assign-bar">
-            <span class="wallet-assign-label">產品</span>
-            <select id="txWalletSelect" class="wallet-assign-select" aria-label="選擇產品卡片"></select>
+          <div class="wallet-assign-bar" id="stockAssignBar">
+            <span class="wallet-assign-label">投資</span>
+            <select id="txStockSelect" class="wallet-assign-select" aria-label="選擇投資標的"></select>
           </div>
         </div>
 
@@ -2546,6 +2655,58 @@
       </div>
     </div>
 
+        <!-- 固定收支設定抽屜 -->
+    <div class="overlay" id="recurringManagerOverlay" style="z-index: 64;">
+      <div class="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header">
+          <strong style="font-size:calc(16px * var(--font-scale));">固定收支設定</strong>
+          <button class="icon-btn" id="closeRecurringManagerBtn" aria-label="關閉">✕</button>
+        </div>
+
+        <div class="add-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="recurringFormTitle" style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增固定收入／支出</span>
+            <button type="button" id="btnCancelEditRecurring" style="display:none;background:none;border:none;color:var(--text-secondary);font-size:calc(12px * var(--font-scale));font-weight:700;cursor:pointer;">取消編輯</button>
+          </div>
+
+          <div class="type-switch" style="align-self:flex-start;">
+            <button type="button" class="type-btn active" data-rec-type="expense">固定支出</button>
+            <button type="button" class="type-btn" data-rec-type="income">固定收入</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="recCatSelect" class="meta-input" aria-label="選擇分類"></select>
+            <input type="number" id="recAmountInput" class="meta-input" min="0" step="any" placeholder="金額 (TWD)" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="recFreqSelect" class="meta-input" aria-label="週期類型">
+              <option value="monthly">每月固定幾號</option>
+              <option value="interval">每隔固定天數</option>
+            </select>
+            <input type="number" id="recDayInput" class="meta-input" min="1" max="31" value="1" placeholder="每月幾號 (1-31)" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <span style="font-size:11px;color:var(--text-secondary);font-weight:600;">開始日期</span>
+              <input type="date" id="recStartDateInput" class="meta-input" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <span style="font-size:11px;color:var(--text-secondary);font-weight:600;">結束日期（選填）</span>
+              <input type="date" id="recEndDateInput" class="meta-input" />
+            </div>
+          </div>
+
+          <input type="text" id="recNoteInput" class="meta-input" placeholder="備註說明（如：房租、薪資、定期定額）" />
+          <button type="button" class="primary-btn" id="btnAddRecurring">新增規則</button>
+        </div>
+
+        <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);margin-top:2px;">現有規則（開啟記帳本時會自動補記到期項目）</div>
+        <div class="manage-list" id="recurringManageList"></div>
+      </div>
+    </div>
+
     <!-- 多幣別管理抽屜 -->
     <div class="overlay" id="currencyManagerOverlay" style="z-index: 65;">
       <div class="drawer" onclick="event.stopPropagation()">
@@ -2583,6 +2744,8 @@
     const CATEGORY_KEY = 'mobile_expense_categories_v1';
     const CURRENCY_KEY = 'mobile_expense_currencies_v1';
     const WALLET_KEY = 'mobile_expense_wallets_v1';
+    const STOCK_KEY = 'mobile_expense_stocks_v1';
+    const RECURRING_KEY = 'mobile_expense_recurring_v1';
     const CREDIT_CARDS_KEY = 'mobile_expense_credit_cards_v1';
     const RECONCILE_ITEMS_KEY = 'mobile_expense_reconcile_items_v1';
     const BUDGETS_KEY = 'mobile_expense_budgets_v1';
@@ -2748,6 +2911,10 @@
       { id: 'card_cathay', name: '國泰信用卡', last4: '', color: '#F59E0B' }
     ];
 
+    const DEFAULT_STOCKS = [
+      { id: 'stock_2330', name: '台積電', code: '2330', assetType: '股票', color: '#3B82F6' }
+    ];
+
     const EMOJI_PRESETS = ['🍱','🧥','🍰','🥤','🏠','🍺','💊','🎮','📱','🛏️','🚇','✈️','🐱','💄','🏃','🎴','🎁','🎬','🧾','🏦','💎','🪴','💱','💰','📈','🧧','💼','🛍️','💸','🏡','⛰️','🍎','🐰','👛'];
     const WALLET_EMOJI_PRESETS = ['🛡️','🏠','🚗','🎓','🏥','🏦','📜','💻','🏍️','💎','📦'];
     const COLOR_PRESETS = ['#F97316','#EF4444','#EC4899','#8B5CF6','#3B82F6','#14B8A6','#10B981','#EAB308','#64748B'];
@@ -2755,6 +2922,8 @@
     let categories = JSON.parse(localStorage.getItem(CATEGORY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
     let currencies = JSON.parse(localStorage.getItem(CURRENCY_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CURRENCIES));
     let wallets = JSON.parse(localStorage.getItem(WALLET_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_WALLETS));
+    let stocks = JSON.parse(localStorage.getItem(STOCK_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_STOCKS));
+    let recurringRules = JSON.parse(localStorage.getItem(RECURRING_KEY) || '[]');
     let creditCards = JSON.parse(localStorage.getItem(CREDIT_CARDS_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CREDIT_CARDS));
     let reconcileItems = JSON.parse(localStorage.getItem(RECONCILE_ITEMS_KEY) || '[]');
     let categoryBudgets = JSON.parse(localStorage.getItem(BUDGETS_KEY) || '{}');
@@ -2802,10 +2971,19 @@
     let activeDetailFallbackName = '';
     let reconcileFilter = 'all';
 	let pendingReconcileId = null;
+    let selectedStockId = '';
+    let pickedStockColor = COLOR_PRESETS[4];
+    let editingStockId = null;
+    let activeStockDetailId = null;
+    let assetSubTab = 'product';
+    let recFormType = 'expense';
+    let editingRecurringId = null;
 
     function saveCategories() { localStorage.setItem(CATEGORY_KEY, JSON.stringify(categories)); }
     function saveCurrencies() { localStorage.setItem(CURRENCY_KEY, JSON.stringify(currencies)); }
     function saveWallets() { localStorage.setItem(WALLET_KEY, JSON.stringify(wallets)); }
+    function saveStocks() { localStorage.setItem(STOCK_KEY, JSON.stringify(stocks)); }
+    function saveRecurringRules() { localStorage.setItem(RECURRING_KEY, JSON.stringify(recurringRules)); }
     function saveCreditCards() { localStorage.setItem(CREDIT_CARDS_KEY, JSON.stringify(creditCards)); }
     function saveReconcileItems() { localStorage.setItem(RECONCILE_ITEMS_KEY, JSON.stringify(reconcileItems)); }
     function saveStorage() {
@@ -2817,7 +2995,7 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
     function buildBackupPayload() {
-      return { version: 6, transactions, deletedIds: deletedIds.slice(-500), categories, currencies, wallets, creditCards };
+      return { version: 8, transactions, deletedIds: deletedIds.slice(-500), categories, currencies, wallets, creditCards, stocks, recurringRules };
     }
 
     // ================= 信用卡管理與選擇 =================
@@ -3549,6 +3727,17 @@ window.openMatchedTxDrawer = function(stmtId) {
           const localCIds = new Set(creditCards.map(c => c.id));
           parsed.creditCards.forEach(c => { if (!localCIds.has(c.id)) { creditCards.push(c); hasAnyChange = true; } });
         }
+        if (Array.isArray(parsed.stocks)) {
+          const localSIds = new Set(stocks.map(s => s.id));
+          parsed.stocks.forEach(s => { if (!localSIds.has(s.id)) { stocks.push(s); hasAnyChange = true; } });
+          saveStocks();
+        }
+        if (Array.isArray(parsed.recurringRules)) {
+          const localRIds = new Set(recurringRules.map(r => r.id));
+          parsed.recurringRules.forEach(r => { if (!localRIds.has(r.id)) { recurringRules.push(r); hasAnyChange = true; } });
+          saveRecurringRules();
+          syncRecurringSummary();
+        }
         saveCategories(); saveCurrencies(); saveWallets(); saveCreditCards(); saveStorage();
         if (hasAnyChange || !silent) renderAll();
         const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
@@ -3657,6 +3846,282 @@ window.openMatchedTxDrawer = function(stmtId) {
       document.getElementById('amountText').textContent = hasOperator(exprStr) ? (isNaN(numericVal) ? '錯誤' : curMeta.symbol + numericVal) : curMeta.symbol + displayExpr;
       document.getElementById('twdConvertHint').textContent = (selectedCurrency !== 'TWD' && !isNaN(numericVal)) ? `≈ NT$${Math.round(numericVal * currentRate).toLocaleString('zh-TW')}` : '';
     }
+
+        // ================= 資產分頁切換與股票管理 =================
+    function getStockMeta(id) { return id ? (stocks.find(s => s.id === id) || null) : null; }
+
+    function switchAssetSubTab(tabKey) {
+      assetSubTab = tabKey === 'stock' ? 'stock' : 'product';
+      document.querySelectorAll('[data-asset-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-asset-tab') === assetSubTab);
+      });
+      document.getElementById('assetProductPanel').style.display = assetSubTab === 'product' ? 'block' : 'none';
+      document.getElementById('assetStockPanel').style.display = assetSubTab === 'stock' ? 'block' : 'none';
+      if (assetSubTab === 'stock') renderStocks();
+      else renderWallets();
+    }
+    document.querySelectorAll('[data-asset-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchAssetSubTab(btn.getAttribute('data-asset-tab')));
+    });
+
+    function renderStockSelect() {
+      const sel = document.getElementById('txStockSelect');
+      if (!sel) return;
+      if (selectedStockId && !stocks.some(s => s.id === selectedStockId)) selectedStockId = '';
+      sel.innerHTML = `<option value="">不指定</option>` +
+        stocks.map(s => `<option value="${escapeHtml(s.id)}">📈 ${escapeHtml(s.name)}${s.code ? ` (${escapeHtml(s.code)})` : ''}</option>`).join('') +
+        `<option value="__MANAGE_STOCK__">➕ 管理投資...</option>`;
+      sel.value = selectedStockId;
+    }
+    document.getElementById('txStockSelect').addEventListener('change', (e) => {
+      if (e.target.value === '__MANAGE_STOCK__') {
+        e.target.value = selectedStockId;
+        openStockManager();
+        return;
+      }
+      selectedStockId = e.target.value;
+    });
+
+    function renderStocks() {
+      const container = document.getElementById('stockListContainer');
+      if (!container) return;
+      document.getElementById('stockTotalCount').textContent = `${stocks.length} 檔投資`;
+      let totalBuy = 0, totalSell = 0;
+
+      const html = stocks.map(s => {
+        const matched = transactions.filter(t => t.stockId === s.id);
+        const buySum = matched.filter(t => t.type === 'expense').reduce((acc, t) => acc + getTxTwdAmount(t), 0);
+        const sellSum = matched.filter(t => t.type === 'income').reduce((acc, t) => acc + getTxTwdAmount(t), 0);
+        const net = sellSum - buySum;
+        totalBuy += buySum;
+        totalSell += sellSum;
+        const latestDate = matched.length > 0 ? matched.map(t => t.date).sort().reverse()[0].replace(/-/g, '/') : '尚無紀錄';
+
+        return `
+          <div class="wallet-card-item" onclick="openStockDetailModal('${escapeHtml(s.id)}')">
+            <div class="wallet-accent-bar" style="background:${s.color};"></div>
+            <div class="wallet-card-left">
+              <div class="wallet-icon-box" style="color:${s.color};">📈</div>
+              <div class="wallet-meta">
+                <div class="wallet-name">${escapeHtml(s.name)}${s.code ? ` (${escapeHtml(s.code)})` : ''}${s.assetType ? ` <span class="tx-wallet-badge" style="vertical-align:middle;">${escapeHtml(s.assetType)}</span>` : ''}</div>
+                <div class="wallet-sub">買入 ${hideSummary ? '****' : formatMoney(buySum, 'NT$')} · 賣出 ${hideSummary ? '****' : formatMoney(sellSum, 'NT$')} · ${latestDate}</div>
+              </div>
+            </div>
+            <div class="wallet-card-right">
+              <div class="wallet-total-amt" style="color:${hideSummary ? 'var(--text-primary)' : (net >= 0 ? 'var(--income)' : 'var(--expense)')};">${hideSummary ? '$******' : `${net >= 0 ? '+' : ''}${formatMoney(net, 'NT$')}`}</div>
+              <div class="wallet-total-label">共 ${matched.length} 筆 &gt;</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const grandNet = totalSell - totalBuy;
+      document.getElementById('stockGrandNet').textContent = hideSummary ? '$*******' : `${grandNet >= 0 ? '+' : ''}${formatMoney(grandNet, 'NT$')}`;
+      document.getElementById('stockGrandSub').textContent = hideSummary
+        ? '買入 $**** · 賣出 $****'
+        : `買入 ${formatMoney(totalBuy, 'NT$')} · 賣出 ${formatMoney(totalSell, 'NT$')}`;
+      container.innerHTML = stocks.length === 0
+        ? `<div class="empty-state" style="grid-column:1/-1;">尚未新增任何股票<br>點擊右上角「+ 管理股票」建立</div>`
+        : html;
+
+      if (document.getElementById('stockDetailOverlay').classList.contains('open') && activeStockDetailId) {
+        renderStockDetailModal(activeStockDetailId);
+      }
+    }
+
+    function renderStockDetailModal(stockId) {
+      activeStockDetailId = stockId;
+      const s = getStockMeta(stockId);
+      if (!s) { document.getElementById('stockDetailOverlay').classList.remove('open'); activeStockDetailId = null; return; }
+      const items = transactions.filter(t => t.stockId === stockId).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      const buySum = items.filter(t => t.type === 'expense').reduce((acc, t) => acc + getTxTwdAmount(t), 0);
+      const sellSum = items.filter(t => t.type === 'income').reduce((acc, t) => acc + getTxTwdAmount(t), 0);
+      const net = sellSum - buySum;
+
+      document.getElementById('stockDetailDot').style.background = s.color;
+      document.getElementById('stockDetailTitle').textContent = `📈 ${s.name}${s.code ? ` (${s.code})` : ''}`;
+      document.getElementById('stockDetailCount').textContent = `共 ${items.length} 筆（買 ${formatMoney(buySum, 'NT$')} / 賣 ${formatMoney(sellSum, 'NT$')}）`;
+      const netEl = document.getElementById('stockDetailNet');
+      netEl.textContent = `${net >= 0 ? '+' : ''}${formatMoney(net, 'NT$')}`;
+      netEl.style.color = net >= 0 ? 'var(--income)' : 'var(--expense)';
+
+      document.getElementById('stockDetailList').innerHTML = items.length === 0
+        ? `<div class="empty-state" style="padding:28px 16px;">尚未記錄任何買賣交易</div>`
+        : items.map(t => {
+            const cat = getCategoryMeta(t.type, t.category, t.categoryName || '已移除分類');
+            const isExp = t.type === 'expense';
+            const symbol = t.currencySymbol || getCurrencyMeta(t.currency || 'TWD').symbol;
+            return `<div class="cat-detail-row" onclick="openEditTx(${t.id})">
+              <div class="cat-detail-left">
+                <div class="cat-detail-date">${t.date.replace(/-/g, '/')} · ${isExp ? '買入(支出)' : '賣出(收入)'} · ${cat.icon} ${escapeHtml(cat.name)}</div>
+                <div class="cat-detail-note">${t.note ? escapeHtml(t.note) : '<span style="color:var(--text-muted);font-weight:400;">（無備註）</span>'}</div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amount ${t.type}">${isExp ? '-' : '+'}${formatMoney(t.amount, symbol)}</div>
+                ${(t.currency || 'TWD') !== 'TWD' ? `<div class="tx-twd-sub">≈ NT$${getTxTwdAmount(t).toLocaleString('zh-TW')}</div>` : ''}
+              </div>
+            </div>`;
+          }).join('');
+    }
+    window.openStockDetailModal = function(stockId) {
+      renderStockDetailModal(stockId);
+      document.getElementById('stockDetailOverlay').classList.add('open');
+    };
+    document.getElementById('closeStockDetailBtn').addEventListener('click', () => {
+      document.getElementById('stockDetailOverlay').classList.remove('open');
+      activeStockDetailId = null;
+    });
+    document.getElementById('stockDetailOverlay').addEventListener('click', () => {
+      document.getElementById('stockDetailOverlay').classList.remove('open');
+      activeStockDetailId = null;
+    });
+
+    function openQuickStockRecord(txType) {
+      const sId = activeStockDetailId || '';
+      openDrawer(null, '');
+      currentType = txType;
+      selectedStockId = sId;
+      document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('active', b.getAttribute('data-type') === currentType));
+      const investCat = (categories[txType] || []).find(c => c.name.includes('投資') || c.id === 'invest');
+      if (investCat) selectedCatId = investCat.id;
+      renderCategoryGrid();
+      renderWalletSelect();
+    }
+    document.getElementById('btnStockQuickBuy').addEventListener('click', () => openQuickStockRecord('expense'));
+    document.getElementById('btnStockQuickSell').addEventListener('click', () => openQuickStockRecord('income'));
+
+    document.getElementById('newStockTypeSelect').addEventListener('change', (e) => {
+      const customInp = document.getElementById('newStockCustomTypeInput');
+      if (e.target.value === '__CUSTOM__') {
+        customInp.style.display = 'block';
+        customInp.focus();
+      } else {
+        customInp.style.display = 'none';
+        customInp.value = '';
+      }
+    });
+
+    function resetStockForm() {
+      editingStockId = null;
+      document.getElementById('stockFormTitle').textContent = '新增投資標的';
+      document.getElementById('btnCancelEditStock').style.display = 'none';
+      document.getElementById('btnAddStock').textContent = '新增投資';
+      document.getElementById('newStockNameInput').value = '';
+      document.getElementById('newStockCodeInput').value = '';
+      document.getElementById('newStockTypeSelect').value = '股票';
+      document.getElementById('newStockCustomTypeInput').style.display = 'none';
+      document.getElementById('newStockCustomTypeInput').value = '';
+    }
+    function renderStockManager() {
+      document.getElementById('stockColorPicker').innerHTML = COLOR_PRESETS.map(col => `
+        <button type="button" class="color-opt ${col === pickedStockColor ? 'active' : ''}" style="background:${col};" onclick="pickStockColor('${col}')"></button>
+      `).join('');
+      document.getElementById('stockManageList').innerHTML = stocks.length === 0
+        ? `<div class="empty-state" style="padding:18px;">目前尚無股票</div>`
+        : stocks.map(s => `
+            <div class="manage-row ${editingStockId === s.id ? 'editing-target' : ''}">
+              <div class="manage-info" style="min-width:0;">
+                <span class="color-dot" style="background:${s.color};flex-shrink:0;width:12px;height:12px;"></span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.name)}${s.code ? ` · ${escapeHtml(s.code)}` : ''}${s.assetType ? ` <span class="tx-wallet-badge">${escapeHtml(s.assetType)}</span>` : ''}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button type="button" class="edit-btn" onclick="startEditStock('${s.id}')">編輯</button>
+                <button type="button" class="danger-btn" onclick="deleteStock('${s.id}')">刪除</button>
+              </div>
+            </div>
+          `).join('');
+    }
+    window.pickStockColor = function(col) { pickedStockColor = col; renderStockManager(); };
+    window.openStockManager = function() {
+      resetStockForm();
+      renderStockManager();
+      document.getElementById('stockManagerOverlay').classList.add('open');
+    };
+    window.startEditStock = function(id) {
+      const target = stocks.find(s => s.id === id);
+      if (!target) return;
+      editingStockId = id;
+      pickedStockColor = target.color;
+      document.getElementById('newStockNameInput').value = target.name;
+      document.getElementById('newStockCodeInput').value = target.code || '';
+      const tVal = target.assetType || '股票';
+      const typeSel = document.getElementById('newStockTypeSelect');
+      const customInp = document.getElementById('newStockCustomTypeInput');
+      if (['股票', 'ETF', '基金', '槓桿'].includes(tVal)) {
+        typeSel.value = tVal;
+        customInp.style.display = 'none';
+        customInp.value = '';
+      } else {
+        typeSel.value = '__CUSTOM__';
+        customInp.style.display = 'block';
+        customInp.value = tVal;
+      }
+      document.getElementById('stockFormTitle').textContent = `編輯投資：${target.name}`;
+      document.getElementById('btnCancelEditStock').style.display = 'inline-block';
+      document.getElementById('btnAddStock').textContent = '儲存變更';
+      renderStockManager();
+    };
+    window.deleteStock = function(id) {
+      if (!confirm('確定要刪除這檔股票嗎？（既有收支明細仍會保留）')) return;
+      if (editingStockId === id) resetStockForm();
+      stocks = stocks.filter(s => s.id !== id);
+      saveStocks();
+      if (selectedStockId === id) selectedStockId = '';
+      renderStockManager();
+      renderStockSelect();
+      renderAll();
+      scheduleAutoCloudSync();
+      showToast('已刪除股票');
+    };
+    document.getElementById('btnOpenStockManager').addEventListener('click', openStockManager);
+    document.getElementById('btnCancelEditStock').addEventListener('click', () => { resetStockForm(); renderStockManager(); });
+    document.getElementById('closeStockManagerBtn').addEventListener('click', () => { resetStockForm(); document.getElementById('stockManagerOverlay').classList.remove('open'); });
+    document.getElementById('stockManagerOverlay').addEventListener('click', () => { resetStockForm(); document.getElementById('stockManagerOverlay').classList.remove('open'); });
+
+    document.getElementById('btnAddStock').addEventListener('click', () => {
+      const name = document.getElementById('newStockNameInput').value.trim();
+      const code = document.getElementById('newStockCodeInput').value.trim().toUpperCase();
+      const typeSelVal = document.getElementById('newStockTypeSelect').value;
+      const customTypeVal = document.getElementById('newStockCustomTypeInput').value.trim();
+      const assetType = typeSelVal === '__CUSTOM__' ? (customTypeVal || '自訂') : typeSelVal;
+      if (!name) return showToast('請輸入投資名稱');
+
+      if (editingStockId) {
+        const target = stocks.find(s => s.id === editingStockId);
+        if (target) {
+          target.name = name;
+          target.code = code;
+          target.assetType = assetType;
+          target.color = pickedStockColor;
+          saveStocks();
+          transactions.forEach(t => {
+            if (t.stockId === editingStockId) {
+              t.stockName = name;
+              t.updatedAt = Date.now();
+            }
+          });
+          saveStorage();
+          resetStockForm();
+          renderStockManager();
+          renderStockSelect();
+          renderAll();
+          scheduleAutoCloudSync();
+          showToast(`已更新「${name}」`);
+        }
+        return;
+      }
+
+      const newId = 'stock_' + Date.now();
+      stocks.push({ id: newId, name, code, assetType, color: pickedStockColor });
+      saveStocks();
+      resetStockForm();
+      selectedStockId = newId;
+      renderStockManager();
+      renderStockSelect();
+      renderAll();
+      scheduleAutoCloudSync();
+      showToast(`已新增「${name}」`);
+    });
 
     // ================= 產品卡片 =================
     function renderWallets() {
@@ -3774,6 +4239,7 @@ window.openMatchedTxDrawer = function(stmtId) {
     function renderWalletSelect() {
       const grid = document.getElementById('expenseAssignGrid');
       const sel = document.getElementById('txWalletSelect');
+      renderStockSelect();
       if (currentType !== 'expense') { grid.classList.add('hidden'); return; }
       grid.classList.remove('hidden');
       if (selectedWalletId && !wallets.some(w => w.id === selectedWalletId)) selectedWalletId = '';
@@ -3819,6 +4285,8 @@ window.openMatchedTxDrawer = function(stmtId) {
       const cMeta = t.type === 'expense' ? getCardMeta(t.cardId) : null;
       const walletBadgeHtml = wMeta ? `<span class="tx-wallet-badge" style="border-color:${wMeta.color}40;color:${wMeta.color};">${wMeta.icon} ${escapeHtml(wMeta.name)}</span>` : '';
       const cardBadgeHtml = cMeta ? `<span class="tx-wallet-badge" style="border-color:${cMeta.color}40;color:${cMeta.color};">💳 ${escapeHtml(cMeta.name)}</span>` : '';
+      const sMeta = getStockMeta(t.stockId);
+      const stockBadgeHtml = sMeta ? `<span class="tx-wallet-badge" style="border-color:${sMeta.color}40;color:${sMeta.color};">📈 ${escapeHtml(sMeta.name)}</span>` : '';
       return `
         <div class="tx-swipe-wrap">
           <button type="button" class="tx-delete-action" onclick="event.stopPropagation(); quickDeleteTx(${t.id})">刪除</button>
@@ -3830,6 +4298,7 @@ window.openMatchedTxDrawer = function(stmtId) {
                   <div class="tx-title">${escapeHtml(cat.name)}</div>
                   ${cardBadgeHtml}
                   ${walletBadgeHtml}
+                  ${stockBadgeHtml}
                 </div>
                 ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
               </div>
@@ -3894,11 +4363,27 @@ window.openMatchedTxDrawer = function(stmtId) {
       const container = document.getElementById('txListContainer');
       const kw = searchQuery.trim().toLowerCase();
       if (kw) {
+        const kwNum = kw.replace(/[,\s$ntNT]/g, '');
         const matched = transactions.filter(t => {
           const cat = getCategoryMeta(t.type, t.category, t.categoryName || '');
           const wMeta = t.type === 'expense' ? getWalletMeta(t.walletId) : null;
           const cMeta = t.type === 'expense' ? getCardMeta(t.cardId) : null;
-          return (t.note || '').toLowerCase().includes(kw) || cat.name.toLowerCase().includes(kw) || (wMeta && wMeta.name.toLowerCase().includes(kw)) || (cMeta && cMeta.name.toLowerCase().includes(kw)) || t.date.includes(kw) || String(t.amount).includes(kw);
+          const sMeta = getStockMeta(t.stockId);
+          const twdAmt = getTxTwdAmount(t);
+          const amtMatch = String(t.amount).includes(kw)
+            || String(twdAmt).includes(kw)
+            || (kwNum !== '' && /^\d+(?:\.\d+)?$/.test(kwNum) && (
+                String(t.amount).includes(kwNum)
+                || String(Math.round(twdAmt)).includes(kwNum)
+                || String(twdAmt).includes(kwNum)
+              ));
+          return (t.note || '').toLowerCase().includes(kw)
+            || cat.name.toLowerCase().includes(kw)
+            || (wMeta && wMeta.name.toLowerCase().includes(kw))
+            || (cMeta && cMeta.name.toLowerCase().includes(kw))
+            || (sMeta && (sMeta.name.toLowerCase().includes(kw) || (sMeta.code || '').toLowerCase().includes(kw)))
+            || t.date.includes(kw)
+            || amtMatch;
         }).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
         if (matched.length === 0) container.innerHTML = `<div class="empty-state">在所有月份中找不到「${escapeHtml(searchQuery)}」相關紀錄</div>`;
         else {
@@ -3920,6 +4405,7 @@ window.openMatchedTxDrawer = function(stmtId) {
       }
       attachSwipeHandlers();
       renderWallets();
+      renderStocks();
       if (document.getElementById('page-chart').classList.contains('active')) renderChart();
       if (document.getElementById('page-reconcile').classList.contains('active')) renderReconcilePage();
       if (document.getElementById('catDetailOverlay').classList.contains('open') && activeDetailCatId) renderCategoryDetailModal(activeDetailType, activeDetailCatId, activeDetailFallbackName);
@@ -4569,6 +5055,7 @@ window.openMatchedTxDrawer = function(stmtId) {
         editingId = tx.id; currentType = tx.type; selectedCatId = tx.category;
         selectedWalletId = tx.type === 'expense' ? (tx.walletId || '') : '';
         selectedCardId = tx.type === 'expense' ? (tx.cardId || '') : '';
+        selectedStockId = tx.stockId || '';
         selectedCurrency = tx.currency || 'TWD';
         currentRate = typeof tx.rate === 'number' ? tx.rate : getCurrencyMeta(selectedCurrency).rate;
         exprStr = String(tx.amount);
@@ -4577,7 +5064,7 @@ window.openMatchedTxDrawer = function(stmtId) {
         document.getElementById('btnDeleteTx').style.display = 'inline-block';
       } else {
         editingId = null; currentType = 'expense'; selectedCatId = categories.expense[0]?.id || 'food';
-        selectedWalletId = presetWalletId || ''; selectedCardId = ''; selectedCurrency = 'TWD'; currentRate = 1; exprStr = '0';
+        selectedWalletId = presetWalletId || ''; selectedCardId = ''; selectedStockId = ''; selectedCurrency = 'TWD'; currentRate = 1; exprStr = '0';
         document.getElementById('txDate').value = getTodayIso();
         document.getElementById('txNote').value = '';
         document.getElementById('btnDeleteTx').style.display = 'none';
@@ -4611,7 +5098,7 @@ window.openMatchedTxDrawer = function(stmtId) {
       }
     });
 
-    function commitTransaction(keepOpen = false) {
+	function commitTransaction(keepOpen = false) {
       const val = evaluateExpression(exprStr);
       if (isNaN(val) || val < 0) return showToast('請輸入有效的金額');
       if (selectedCurrency !== 'TWD' && (!currentRate || currentRate <= 0)) return showToast('請輸入有效的匯率');
@@ -4624,11 +5111,14 @@ window.openMatchedTxDrawer = function(stmtId) {
       const walletMeta = walletIdUsed ? getWalletMeta(walletIdUsed) : null;
       const cardIdUsed = currentType === 'expense' ? (selectedCardId || '') : '';
       const cardMeta = cardIdUsed ? getCardMeta(cardIdUsed) : null;
+      const stockIdUsed = selectedStockId || '';
+      const stockMeta = stockIdUsed ? getStockMeta(stockIdUsed) : null;
       const recordPayload = {
         id: editingId !== null ? editingId : Date.now(),
         type: currentType, category: selectedCatId, categoryName: catMeta.name,
         walletId: walletIdUsed, walletName: walletMeta ? walletMeta.name : '',
         cardId: cardIdUsed, cardName: cardMeta ? cardMeta.name : '',
+        stockId: stockIdUsed, stockName: stockMeta ? stockMeta.name : '',
         amount: val, currency: selectedCurrency, currencySymbol: curMeta.symbol,
         rate: rateUsed, twdAmount: Math.round(val * rateUsed * 100) / 100,
         date: dateVal, note: noteVal, updatedAt: Date.now()
@@ -4636,7 +5126,7 @@ window.openMatchedTxDrawer = function(stmtId) {
       const wasEditing = editingId !== null;
       if (wasEditing) { const idx = transactions.findIndex(t => t.id === editingId); if (idx !== -1) transactions[idx] = recordPayload; }
       else transactions.push(recordPayload);
-	  saveStorage();
+      saveStorage();
       if (pendingReconcileId) {
         const stmtItem = reconcileItems.find(i => i.id === pendingReconcileId);
         if (stmtItem) {
@@ -4646,8 +5136,24 @@ window.openMatchedTxDrawer = function(stmtId) {
         }
         pendingReconcileId = null;
       }
-      viewDate = new Date(dateVal + 'T00:00:00');    }
-
+      viewDate = new Date(dateVal + 'T00:00:00');
+      renderAll();
+      scheduleAutoCloudSync();
+      if (keepOpen) {
+        editingId = null;
+        exprStr = '0';
+        document.getElementById('txNote').value = '';
+        document.getElementById('btnDeleteTx').style.display = 'none';
+        updateAmountDisplay();
+        renderNoteSuggestions();
+        if (navigator.vibrate) navigator.vibrate(25);
+        showToast(wasEditing ? '已更新，請繼續輸入下一筆' : '已記錄，請繼續輸入下一筆');
+      } else {
+        document.getElementById('drawerOverlay').classList.remove('open');
+        showToast(wasEditing ? '已更新紀錄' : '已新增記帳');
+      }
+    }
+	
     const btnSaveTx = document.getElementById('btnSaveTx');
     let saveHoldTimer = null, suppressNextSaveClick = false;
     function startSaveHold() { clearTimeout(saveHoldTimer); suppressNextSaveClick = false; btnSaveTx.classList.add('holding'); saveHoldTimer = setTimeout(() => { saveHoldTimer = null; suppressNextSaveClick = true; btnSaveTx.classList.remove('holding'); commitTransaction(true); }, 450); }
@@ -4790,6 +5296,8 @@ window.openMatchedTxDrawer = function(stmtId) {
             if (parsed.currencies) { currencies = parsed.currencies; saveCurrencies(); }
             if (Array.isArray(parsed.wallets)) { wallets = parsed.wallets; saveWallets(); }
             if (Array.isArray(parsed.creditCards)) { creditCards = parsed.creditCards; saveCreditCards(); }
+            if (Array.isArray(parsed.stocks)) { stocks = parsed.stocks; saveStocks(); }
+            if (Array.isArray(parsed.recurringRules)) { recurringRules = parsed.recurringRules; saveRecurringRules(); syncRecurringSummary(); }
           }
           saveStorage(); renderAll(); scheduleAutoCloudSync(); showToast(`成功匯入並合併 ${rawList.length} 筆紀錄`);
         } catch { showToast('匯入失敗：檔案格式不正確'); }
@@ -4803,6 +5311,232 @@ window.openMatchedTxDrawer = function(stmtId) {
       }
     });
 
+    // ================= 固定收支規則設定與自動入帳 =================
+    function syncRecurringSummary() {
+      const el = document.getElementById('recurringSummaryDesc');
+      if (!el) return;
+      if (recurringRules.length === 0) {
+        el.textContent = '設定每月固定日期或固定區間的收入／支出';
+      } else {
+        const activeCount = recurringRules.filter(r => r.enabled !== false).length;
+        el.textContent = `目前共 ${recurringRules.length} 條規則（${activeCount} 條啟用中）`;
+      }
+    }
+
+    function renderRecurringCatSelect() {
+      const sel = document.getElementById('recCatSelect');
+      if (!sel) return;
+      const list = categories[recFormType] || [];
+      sel.innerHTML = list.map(c => `<option value="${escapeHtml(c.id)}">${c.icon} ${escapeHtml(c.name)}</option>`).join('');
+    }
+
+    function resetRecurringForm() {
+      editingRecurringId = null;
+      recFormType = 'expense';
+      document.querySelectorAll('[data-rec-type]').forEach(b => b.classList.toggle('active', b.getAttribute('data-rec-type') === 'expense'));
+      document.getElementById('recurringFormTitle').textContent = '新增固定收入／支出';
+      document.getElementById('btnCancelEditRecurring').style.display = 'none';
+      document.getElementById('btnAddRecurring').textContent = '新增規則';
+      document.getElementById('recAmountInput').value = '';
+      document.getElementById('recFreqSelect').value = 'monthly';
+      document.getElementById('recDayInput').value = '1';
+      document.getElementById('recDayInput').placeholder = '每月幾號 (1-31)';
+      document.getElementById('recStartDateInput').value = getTodayIso();
+      document.getElementById('recEndDateInput').value = '';
+      document.getElementById('recNoteInput').value = '';
+      renderRecurringCatSelect();
+    }
+
+    function renderRecurringManager() {
+      const listEl = document.getElementById('recurringManageList');
+      if (!listEl) return;
+      syncRecurringSummary();
+      if (recurringRules.length === 0) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:18px;">目前尚無固定收支規則</div>`;
+        return;
+      }
+      listEl.innerHTML = recurringRules.map(r => {
+        const cat = getCategoryMeta(r.type, r.category, r.categoryName || '已移除分類');
+        const freqText = r.freq === 'interval' ? `每 ${r.dayOrInterval} 天` : `每月 ${r.dayOrInterval} 號`;
+        const amtColor = r.type === 'expense' ? 'var(--expense)' : 'var(--income)';
+        const amtSign = r.type === 'expense' ? '-' : '+';
+        return `
+          <div class="manage-row ${editingRecurringId === r.id ? 'editing-target' : ''}">
+            <div class="manage-info" style="min-width:0;flex:1;">
+              <span style="font-size:20px;">${cat.icon}</span>
+              <div style="min-width:0;">
+                <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.note || cat.name)} · <span style="color:${amtColor};">${amtSign}NT$${Number(r.amount).toLocaleString('zh-TW')}</span></div>
+                <div style="font-size:11px;color:var(--text-secondary);font-weight:500;">${freqText} · 起：${r.startDate}${r.endDate ? ` 迄：${r.endDate}` : ''}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" class="edit-btn" onclick="startEditRecurring('${r.id}')">編輯</button>
+              <button type="button" class="danger-btn" onclick="deleteRecurringRule('${r.id}')">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('[data-rec-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        recFormType = btn.getAttribute('data-rec-type');
+        document.querySelectorAll('[data-rec-type]').forEach(b => b.classList.toggle('active', b === btn));
+        renderRecurringCatSelect();
+      });
+    });
+
+    document.getElementById('recFreqSelect').addEventListener('change', (e) => {
+      const inp = document.getElementById('recDayInput');
+      if (e.target.value === 'interval') {
+        inp.placeholder = '每隔幾天 (如 14)';
+        inp.max = '365';
+      } else {
+        inp.placeholder = '每月幾號 (1-31)';
+        inp.max = '31';
+      }
+    });
+
+    window.openRecurringManager = function() {
+      resetRecurringForm();
+      renderRecurringManager();
+      document.getElementById('recurringManagerOverlay').classList.add('open');
+    };
+    window.startEditRecurring = function(id) {
+      const r = recurringRules.find(x => x.id === id);
+      if (!r) return;
+      editingRecurringId = id;
+      recFormType = r.type;
+      document.querySelectorAll('[data-rec-type]').forEach(b => b.classList.toggle('active', b.getAttribute('data-rec-type') === recFormType));
+      renderRecurringCatSelect();
+      document.getElementById('recCatSelect').value = r.category;
+      document.getElementById('recAmountInput').value = r.amount;
+      document.getElementById('recFreqSelect').value = r.freq;
+      document.getElementById('recDayInput').value = r.dayOrInterval;
+      document.getElementById('recStartDateInput').value = r.startDate;
+      document.getElementById('recEndDateInput').value = r.endDate || '';
+      document.getElementById('recNoteInput').value = r.note || '';
+      document.getElementById('recurringFormTitle').textContent = '編輯固定收支規則';
+      document.getElementById('btnCancelEditRecurring').style.display = 'inline-block';
+      document.getElementById('btnAddRecurring').textContent = '儲存變更';
+      renderRecurringManager();
+    };
+    window.deleteRecurringRule = function(id) {
+      if (!confirm('確定要刪除這條固定收支規則嗎？（已自動記帳的明細不會被刪除）')) return;
+      if (editingRecurringId === id) resetRecurringForm();
+      recurringRules = recurringRules.filter(r => r.id !== id);
+      saveRecurringRules();
+      renderRecurringManager();
+      scheduleAutoCloudSync();
+      showToast('已刪除規則');
+    };
+
+    document.getElementById('btnOpenRecurringManager').addEventListener('click', openRecurringManager);
+    document.getElementById('btnCancelEditRecurring').addEventListener('click', () => { resetRecurringForm(); renderRecurringManager(); });
+    document.getElementById('closeRecurringManagerBtn').addEventListener('click', () => { resetRecurringForm(); document.getElementById('recurringManagerOverlay').classList.remove('open'); });
+    document.getElementById('recurringManagerOverlay').addEventListener('click', () => { resetRecurringForm(); document.getElementById('recurringManagerOverlay').classList.remove('open'); });
+
+    document.getElementById('btnAddRecurring').addEventListener('click', () => {
+      const catId = document.getElementById('recCatSelect').value;
+      const amount = parseFloat(document.getElementById('recAmountInput').value);
+      const freq = document.getElementById('recFreqSelect').value;
+      const dayOrInterval = parseInt(document.getElementById('recDayInput').value, 10);
+      const startDate = document.getElementById('recStartDateInput').value || getTodayIso();
+      const endDate = document.getElementById('recEndDateInput').value || '';
+      const note = document.getElementById('recNoteInput').value.trim();
+
+      if (isNaN(amount) || amount <= 0) return showToast('請輸入大於 0 的金額');
+      if (isNaN(dayOrInterval) || dayOrInterval < 1) return showToast('請輸入有效的天數或日期');
+      if (endDate && endDate < startDate) return showToast('結束日期不可早於開始日期');
+
+      const catMeta = getCategoryMeta(recFormType, catId);
+      if (editingRecurringId) {
+        const target = recurringRules.find(r => r.id === editingRecurringId);
+        if (target) {
+          Object.assign(target, {
+            type: recFormType, category: catId, categoryName: catMeta.name,
+            amount, freq, dayOrInterval, startDate, endDate, note
+          });
+        }
+        showToast('已更新固定收支規則');
+      } else {
+        recurringRules.push({
+          id: 'rec_' + Date.now(),
+          type: recFormType, category: catId, categoryName: catMeta.name,
+          amount, freq, dayOrInterval, startDate, endDate, note,
+          lastGeneratedDate: '', enabled: true
+        });
+        showToast('已新增固定收支規則');
+      }
+      saveRecurringRules();
+      resetRecurringForm();
+      applyRecurringRules();
+      renderRecurringManager();
+      renderAll();
+      scheduleAutoCloudSync();
+    });
+
+    function applyRecurringRules() {
+      const todayIso = getTodayIso();
+      let generatedCount = 0;
+      const fmtIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+      recurringRules.forEach(r => {
+        if (r.enabled === false) return;
+        const limitIso = (r.endDate && r.endDate < todayIso) ? r.endDate : todayIso;
+        if (r.startDate > limitIso) return;
+
+        let cursor = new Date((r.lastGeneratedDate || r.startDate) + 'T00:00:00');
+        const limitDate = new Date(limitIso + 'T00:00:00');
+
+        const pushTx = (iso) => {
+          const catMeta = getCategoryMeta(r.type, r.category, r.categoryName || '已移除分類');
+          transactions.push({
+            id: Date.now() + Math.floor(Math.random() * 10000) + generatedCount,
+            type: r.type, category: r.category, categoryName: catMeta.name,
+            walletId: '', walletName: '', cardId: '', cardName: '', stockId: '', stockName: '',
+            amount: r.amount, currency: 'TWD', currencySymbol: 'NT$',
+            rate: 1, twdAmount: r.amount,
+            date: iso, note: r.note ? `[固定] ${r.note}` : `[固定] ${catMeta.name}`,
+            updatedAt: Date.now()
+          });
+          r.lastGeneratedDate = iso;
+          generatedCount++;
+        };
+
+        if (r.freq === 'monthly') {
+          let y = cursor.getFullYear(), m = cursor.getMonth();
+          if (r.lastGeneratedDate) m += 1;
+          while (true) {
+            const lastDay = new Date(y, m + 1, 0).getDate();
+            const d = Math.min(r.dayOrInterval, lastDay);
+            const dt = new Date(y, m, d);
+            const iso = fmtIso(dt);
+            if (dt > limitDate) break;
+            if (iso >= r.startDate && iso !== r.lastGeneratedDate) pushTx(iso);
+            m += 1;
+            if (m > 11) { m = 0; y += 1; }
+          }
+        } else {
+          const step = Math.max(1, r.dayOrInterval);
+          if (r.lastGeneratedDate) cursor.setDate(cursor.getDate() + step);
+          while (cursor <= limitDate) {
+            const iso = fmtIso(cursor);
+            if (iso >= r.startDate && iso !== r.lastGeneratedDate) pushTx(iso);
+            cursor.setDate(cursor.getDate() + step);
+          }
+        }
+      });
+
+      if (generatedCount > 0) {
+        saveRecurringRules();
+        saveStorage();
+        showToast(`已自動補記 ${generatedCount} 筆固定收支`);
+      }
+      syncRecurringSummary();
+    }
+
+    applyRecurringRules();
     renderAll();
     renderCardSelects();
     checkAndTriggerBackupReminder();
