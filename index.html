@@ -2801,6 +2801,7 @@
     let activeDetailCatId = null;
     let activeDetailFallbackName = '';
     let reconcileFilter = 'all';
+	let pendingReconcileId = null;
 
     function saveCategories() { localStorage.setItem(CATEGORY_KEY, JSON.stringify(categories)); }
     function saveCurrencies() { localStorage.setItem(CURRENCY_KEY, JSON.stringify(currencies)); }
@@ -2992,34 +2993,61 @@
       return '';
     }
 
-    function parseStatementLines(lines, cardId) {
+	function parseStatementLines(lines, cardId) {
       const results = [];
-      const dateRe = /(\b(?:20\d{2}|1[01]\d)[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}\b|\b\d{1,2}[\/\-\.]\d{1,2}\b)/;
-      const amtRe = /(-?\d{1,3}(?:,\d{3})+|-?\d{2,6})(?:\.\d{1,2})?\s*$/;
+      const cardMeta = getCardMeta(cardId);
+      const cardLast4 = cardMeta && cardMeta.last4 ? cardMeta.last4.trim() : '';
+
+      // 允許行首有 + 號與空白（相容聯邦帳單的「+ 10/12」開頭）
+      const dateRe = /^(?:[+\*]\s*)?((?:20\d{2}|1[01]\d)[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}|\d{1,2}[\/\-\.]\d{1,2})\b/;
+      // 國泰等帳單特徵：[新臺幣金額] [卡號後四碼] [選填行動卡號] [消費國別2碼] [幣別3碼]
+      const twStmtPattern = /(-?\d{1,3}(?:,\s*\d{3})*|-?\d+)\s+(\d{4})(?:\s+\d{4})?\s+[A-Z]{2}\s+[A-Z]{3}(?:\s+.*)?$/;
 
       lines.forEach((rawLine, idx) => {
         const line = rawLine.replace(/\s+/g, ' ').trim();
         if (line.length < 8) return;
+
         const dMatch = line.match(dateRe);
         if (!dMatch) return;
-        // 排除常見非消費表頭列
-        if (/總計|小計|應繳總額|最低應繳|帳單日|繳款截止|上期結餘/.test(line)) return;
 
-        const aMatch = line.match(amtRe);
-        if (!aMatch) return;
-        const amount = Math.abs(parseFloat(aMatch[1].replace(/,/g, '')));
-        if (isNaN(amount) || amount === 0) return;
+        // 排除非消費列（繳款、自動扣繳、點數折抵、回饋等）
+        if (/總計|小計|應繳總額|最低應繳|帳單日|繳款截止|上期結餘|上期帳單|上期金額|上期付款|自動扣繳|繳款小計|點數折抵|刷卡現金回饋/.test(line)) return;
+
+        let amount = NaN;
+        let descEnd = line.length;
+
+        const stmtMatch = line.match(twStmtPattern);
+        if (stmtMatch) {
+          // 國泰 Cube 卡格式：抓取末四碼「前面」的新臺幣金額
+          const parsedAmt = parseFloat(stmtMatch[1].replace(/[,\s]/g, ''));
+          const matchedLast4 = stmtMatch[2];
+          if (parsedAmt <= 0 || line.includes('%')) return;
+          if (cardLast4 && matchedLast4 !== cardLast4) return;
+          amount = parsedAmt;
+          descEnd = line.lastIndexOf(stmtMatch[0]);
+        } else {
+          // 聯邦 Line Bank 卡等格式：抓取行尾金額（相容逗號後有空白如 1, 017）
+          if (line.includes('%')) return;
+          const amtRe = /(-?\d{1,3}(?:,\s*\d{3})+|-?\d+)(?:\.\d{1,2})?\s*$/;
+          const aMatch = line.match(amtRe);
+          if (!aMatch) return;
+          const parsedAmt = parseFloat(aMatch[1].replace(/[,\s]/g, ''));
+          if (isNaN(parsedAmt) || parsedAmt <= 0) return;
+          amount = parsedAmt;
+          descEnd = line.lastIndexOf(aMatch[1]);
+        }
 
         const isoDate = normalizeParsedDate(dMatch[1]);
-        if (!isoDate) return;
+        if (!isoDate || isNaN(amount) || amount === 0) return;
 
+        // 擷取交易說明（去掉開頭的日期與第二欄的入帳／消費日期）
         const descStart = line.indexOf(dMatch[1]) + dMatch[1].length;
-        const descEnd = line.lastIndexOf(aMatch[1]);
         let desc = line.slice(descStart, descEnd > descStart ? descEnd : line.length)
-          .replace(/\b(?:20\d{2}|1[01]\d)?[\/\-\.]?\d{1,2}[\/\-\.]\d{1,2}\b/g, '')
+          .replace(/^\s*(?:20\d{2}|1[01]\d)?[\/\-\.]?\d{1,2}[\/\-\.]\d{1,2}\b/, '')
           .replace(/TWD|NT\$|\$/gi, '')
           .replace(/\s+/g, ' ')
           .trim();
+
         if (!desc) desc = '信用卡消費';
 
         results.push({
@@ -3028,13 +3056,14 @@
           date: isoDate,
           desc: desc.slice(0, 48),
           amount,
-          status: 'unmatched', // unmatched | matched | added
+          status: 'unmatched',
           matchedTxId: null
         });
       });
+
       return results;
     }
-
+	
     function runReconcileMatching() {
       const usedTxIds = new Set();
       reconcileItems.forEach(item => {
@@ -3201,9 +3230,9 @@
     };
 
 
-    function renderReconcilePage() {
+	function renderReconcilePage() {
       renderCardSelects();
-	  renderCardOverview();
+      renderCardOverview();
       const pendingCount = reconcileItems.filter(i => i.status === 'unmatched').length;
       const doneCount = reconcileItems.filter(i => i.status === 'matched' || i.status === 'added').length;
       const matchedCount = reconcileItems.filter(i => i.status === 'matched').length;
@@ -3239,8 +3268,13 @@
           badgeHtml = `<span class="reconcile-badge unmatched">未配對到帳</span>`;
           actionHtml = `<button type="button" class="reconcile-mini-btn primary" onclick="quickAddFromStatement('${item.id}')">一鍵補記</button>`;
         }
+
+        const canViewMatched = (item.status === 'matched' || item.status === 'added') && item.matchedTxId;
+        const clickAttr = canViewMatched ? `onclick="openMatchedTxDrawer('${item.id}')" style="cursor:pointer;"` : '';
+        const hintHtml = canViewMatched ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">查看明細 &gt;</div>` : '';
+
         return `
-          <div class="reconcile-item">
+          <div class="reconcile-item" ${clickAttr}>
             <div style="min-width:0;flex:1;">
               <div style="font-size:calc(13.5px * var(--font-scale));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.desc)}</div>
               <div style="font-size:calc(11.5px * var(--font-scale));color:var(--text-secondary);margin-top:2px;">${escapeHtml(cardLabel)} · ${escapeHtml(formatDateWithWeekday(item.date))}</div>
@@ -3249,45 +3283,49 @@
             <div style="text-align:right;flex-shrink:0;">
               <div style="font-size:calc(15px * var(--font-scale));font-weight:800;color:var(--text-primary);">NT$${item.amount.toLocaleString('zh-TW')}</div>
               ${actionHtml}
+              ${hintHtml}
             </div>
           </div>
         `;
       }).join('');
     }
-
-    window.quickAddFromStatement = function(stmtId) {
+window.quickAddFromStatement = function(stmtId) {
       const item = reconcileItems.find(i => i.id === stmtId);
       if (!item) return;
-      const card = getCardMeta(item.cardId);
-      const newTx = {
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        type: 'expense',
-        category: categories.expense[0]?.id || 'other',
-        categoryName: categories.expense[0]?.name || '其他',
-        walletId: '',
-        walletName: '',
-        cardId: item.cardId || '',
-        cardName: card ? card.name : '',
-        amount: item.amount,
-        currency: 'TWD',
-        currencySymbol: 'NT$',
-        rate: 1,
-        twdAmount: item.amount,
-        date: item.date,
-        note: item.desc,
-        updatedAt: Date.now()
-      };
-      transactions.push(newTx);
-      item.status = 'added';
-      item.matchedTxId = newTx.id;
-      saveStorage();
-      saveReconcileItems();
-      renderAll();
-      renderReconcilePage();
-      scheduleAutoCloudSync();
-      showToast('已一鍵補記至帳本');
+
+      pendingReconcileId = stmtId;
+      openDrawer(null, '');
+
+      // 預填對帳單資訊（幣別、匯率、分類皆可於抽屜內手動修改）
+      selectedCardId = item.cardId || '';
+      document.getElementById('txDate').value = item.date;
+      document.getElementById('txNote').value = item.desc;
+      exprStr = String(item.amount);
+
+      syncDateDisplay();
+      renderWalletSelect();
+      renderNoteSuggestions();
+      updateAmountDisplay();
+      showToast('請確認幣別、匯率與分類後按儲存');
     };
 
+window.openMatchedTxDrawer = function(stmtId) {
+      const item = reconcileItems.find(i => i.id === stmtId);
+      if (!item || !item.matchedTxId) return showToast('找不到對應的記帳明細');
+
+      const tx = transactions.find(t => t.id === item.matchedTxId);
+      if (!tx) return showToast('該筆配對的明細可能已被刪除，請按「重新比對」');
+
+      const card = getCardMeta(item.cardId);
+      const badgeColor = item.status === 'added' ? '#0284C7' : '#10B981';
+      openTxDrawerWithList(
+        `配對明細：${card ? card.name : '信用卡'} (${item.date.replace(/-/g, '/')})`,
+        badgeColor,
+        [tx],
+        'expense'
+      );
+    };
+	
     document.getElementById('reconcileFilterBar').addEventListener('click', (e) => {
       const chip = e.target.closest('.reconcile-chip');
       if (!chip) return;
@@ -4552,8 +4590,14 @@
     }
     window.openEditTx = function(id) { const tx = transactions.find(t => t.id === id); if (tx) openDrawer(tx); };
     fabAddBtn.addEventListener('click', () => openDrawer());
-    document.getElementById('closeDrawerBtn').addEventListener('click', () => document.getElementById('drawerOverlay').classList.remove('open'));
-    document.getElementById('drawerOverlay').addEventListener('click', () => document.getElementById('drawerOverlay').classList.remove('open'));
+	document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      pendingReconcileId = null;
+      document.getElementById('drawerOverlay').classList.remove('open');
+    });
+    document.getElementById('drawerOverlay').addEventListener('click', () => {
+      pendingReconcileId = null;
+      document.getElementById('drawerOverlay').classList.remove('open');
+    });
     document.querySelectorAll('[data-type]').forEach(btn => btn.addEventListener('click', () => {
       currentType = btn.getAttribute('data-type');
       document.querySelectorAll('[data-type]').forEach(b => b.classList.remove('active')); btn.classList.add('active');
@@ -4592,15 +4636,17 @@
       const wasEditing = editingId !== null;
       if (wasEditing) { const idx = transactions.findIndex(t => t.id === editingId); if (idx !== -1) transactions[idx] = recordPayload; }
       else transactions.push(recordPayload);
-      saveStorage(); viewDate = new Date(dateVal + 'T00:00:00'); renderAll(); scheduleAutoCloudSync();
-      if (keepOpen) {
-        editingId = null; exprStr = '0'; document.getElementById('txNote').value = '';
-        document.getElementById('btnDeleteTx').style.display = 'none'; updateAmountDisplay(); renderNoteSuggestions();
-        if (navigator.vibrate) navigator.vibrate(25); showToast(wasEditing ? '已更新，請繼續輸入下一筆' : '已記錄，請繼續輸入下一筆');
-      } else {
-        document.getElementById('drawerOverlay').classList.remove('open'); showToast(wasEditing ? '已更新紀錄' : '已新增記帳');
+	  saveStorage();
+      if (pendingReconcileId) {
+        const stmtItem = reconcileItems.find(i => i.id === pendingReconcileId);
+        if (stmtItem) {
+          stmtItem.status = 'added';
+          stmtItem.matchedTxId = recordPayload.id;
+          saveReconcileItems();
+        }
+        pendingReconcileId = null;
       }
-    }
+      viewDate = new Date(dateVal + 'T00:00:00');    }
 
     const btnSaveTx = document.getElementById('btnSaveTx');
     let saveHoldTimer = null, suppressNextSaveClick = false;
