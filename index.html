@@ -302,9 +302,11 @@
     .main-scroll {
       flex: 1;
       overflow-y: auto;
+      overflow-x: hidden; /* 新增：禁止整頁左右滑動 */
       padding: 4px 16px 135px;
       -webkit-overflow-scrolling: touch;
     }
+
 
     .tab-page { display: none; }
     .tab-page.active { display: block; }
@@ -1218,7 +1220,13 @@
     .chart-tabs.chart-tabs-3 {
       grid-template-columns: 1fr 1fr 1fr;
     }
-    .chart-sub-panel { display: block; }
+    <!--.chart-sub-panel { display: block; }-->
+	.chart-sub-panel,
+    .card-box,
+    .track-two-col > * {
+      min-width: 0;
+      max-width: 100%;
+    }
     .chart-sub-panel.hidden { display: none; }
 
     .tracking-grid-4 {
@@ -1354,12 +1362,12 @@
       -webkit-overflow-scrolling: touch;
       padding-bottom: 4px;
     }
-    .monthly-canvas-wrap canvas {
-      display: block;
+    .monthly-canvas-wrap,
+    .track-table-wrap {
       width: 100%;
-      min-width: 600px;
-      height: 250px;
-      cursor: pointer;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .track-two-col {
       display: grid;
@@ -2323,9 +2331,12 @@
         </div>
 
         <div class="add-box">
-          <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增常用信用卡</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="cardFormTitle" style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增常用信用卡</span>
+            <button type="button" id="btnCancelEditCard" style="display:none;background:none;border:none;color:var(--text-secondary);font-size:calc(12px * var(--font-scale));font-weight:700;cursor:pointer;">取消編輯</button>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
-            <input type="text" id="newCardNameInput" class="meta-input" maxlength="14" placeholder="卡片名稱（如：富邦 J 卡）" />
+            <input type="text" id="newCardNameInput" class="meta-input" maxlength="14" placeholder="卡片名稱（如：國泰Cube卡）" />
             <input type="text" id="newCardLast4Input" class="meta-input" maxlength="4" inputmode="numeric" placeholder="末四碼" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -2334,6 +2345,7 @@
           </div>
           <button type="button" class="primary-btn" id="btnAddCreditCard">新增信用卡</button>
         </div>
+
 
         <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);margin-top:2px;">現有信用卡（刪除卡片不會刪除原有支出明細）</div>
         <div class="manage-list" id="cardManageList"></div>
@@ -2798,6 +2810,17 @@
       selectedCardId = e.target.value;
     });
 
+    let editingCardId = null;
+
+    function resetCardForm() {
+      editingCardId = null;
+      document.getElementById('cardFormTitle').textContent = '新增常用信用卡';
+      document.getElementById('btnCancelEditCard').style.display = 'none';
+      document.getElementById('btnAddCreditCard').textContent = '新增信用卡';
+      document.getElementById('newCardNameInput').value = '';
+      document.getElementById('newCardLast4Input').value = '';
+    }
+
     function renderCardManager() {
       document.getElementById('cardColorPicker').innerHTML = COLOR_PRESETS.map(col => `
         <button type="button" class="color-opt ${col === pickedCardColor ? 'active' : ''}" style="background:${col};" onclick="pickCardColor('${col}')"></button>
@@ -2806,19 +2829,46 @@
       document.getElementById('cardManageList').innerHTML = creditCards.length === 0
         ? `<div class="empty-state" style="padding:18px;">目前尚無信用卡</div>`
         : creditCards.map(c => `
-            <div class="manage-row">
+            <div class="manage-row ${editingCardId === c.id ? 'editing-target' : ''}">
               <div class="manage-info" style="min-width:0;">
                 <span class="color-dot" style="background:${c.color};flex-shrink:0;width:12px;height:12px;"></span>
                 <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name)}${c.last4 ? ` · ${escapeHtml(c.last4)}` : ''}</span>
               </div>
-              <button type="button" class="danger-btn" onclick="deleteCreditCard('${c.id}')">刪除</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button type="button" class="edit-btn" onclick="startEditCreditCard('${c.id}')">編輯</button>
+                <button type="button" class="danger-btn" onclick="deleteCreditCard('${c.id}')">刪除</button>
+              </div>
             </div>
           `).join('');
     }
+
+    window.startEditCreditCard = function(id) {
+      const target = creditCards.find(c => c.id === id);
+      if (!target) return;
+      editingCardId = id;
+      pickedCardColor = target.color;
+      document.getElementById('newCardNameInput').value = target.name;
+      document.getElementById('newCardLast4Input').value = target.last4 || '';
+      document.getElementById('cardFormTitle').textContent = `編輯信用卡：${target.name}`;
+      document.getElementById('btnCancelEditCard').style.display = 'inline-block';
+      document.getElementById('btnAddCreditCard').textContent = '儲存變更';
+      renderCardManager();
+    };
+
+    document.getElementById('btnCancelEditCard').addEventListener('click', () => {
+      resetCardForm();
+      renderCardManager();
+    });
+
     window.pickCardColor = function(col) { pickedCardColor = col; renderCardManager(); };
-    window.openCardManager = function() { renderCardManager(); document.getElementById('cardManagerOverlay').classList.add('open'); };
+    window.openCardManager = function() {
+      resetCardForm();
+      renderCardManager();
+      document.getElementById('cardManagerOverlay').classList.add('open');
+    };
     window.deleteCreditCard = function(id) {
       if (!confirm('確定要刪除這張信用卡嗎？（既有支出明細仍會保留）')) return;
+      if (editingCardId === id) resetCardForm();
       creditCards = creditCards.filter(c => c.id !== id);
       saveCreditCards();
       if (selectedCardId === id) selectedCardId = '';
@@ -2828,14 +2878,52 @@
       scheduleAutoCloudSync();
       showToast('已刪除信用卡');
     };
+
     document.getElementById('btnOpenCardManager').addEventListener('click', openCardManager);
     document.getElementById('btnOpenCardManagerFromSettings').addEventListener('click', openCardManager);
-    document.getElementById('closeCardManagerBtn').addEventListener('click', () => document.getElementById('cardManagerOverlay').classList.remove('open'));
-    document.getElementById('cardManagerOverlay').addEventListener('click', () => document.getElementById('cardManagerOverlay').classList.remove('open'));
+    document.getElementById('closeCardManagerBtn').addEventListener('click', () => {
+      resetCardForm();
+      document.getElementById('cardManagerOverlay').classList.remove('open');
+    });
+    document.getElementById('cardManagerOverlay').addEventListener('click', () => {
+      resetCardForm();
+      document.getElementById('cardManagerOverlay').classList.remove('open');
+    });
+
     document.getElementById('btnAddCreditCard').addEventListener('click', () => {
       const name = document.getElementById('newCardNameInput').value.trim();
       const last4 = document.getElementById('newCardLast4Input').value.trim().replace(/\D/g, '').slice(0, 4);
       if (!name) return showToast('請輸入信用卡名稱');
+
+      if (editingCardId) {
+        const target = creditCards.find(c => c.id === editingCardId);
+        if (target) {
+          target.name = name;
+          target.last4 = last4;
+          target.color = pickedCardColor;
+          saveCreditCards();
+
+          // 同步更新既有支出明細上的卡片名稱
+          let txUpdated = false;
+          transactions.forEach(t => {
+            if (t.type === 'expense' && t.cardId === editingCardId) {
+              t.cardName = name;
+              t.updatedAt = Date.now();
+              txUpdated = true;
+            }
+          });
+          if (txUpdated) saveStorage();
+
+          resetCardForm();
+          renderCardManager();
+          renderCardSelects();
+          renderAll();
+          scheduleAutoCloudSync();
+          showToast(`已更新「${name}」`);
+        }
+        return;
+      }
+
       const newId = 'card_' + Date.now();
       creditCards.push({ id: newId, name, last4, color: pickedCardColor });
       saveCreditCards();
@@ -2847,6 +2935,7 @@
       scheduleAutoCloudSync();
       showToast(`已新增「${name}」`);
     });
+
 
     // ================= 信用卡 PDF 對帳單解密解析與自動對帳 =================
     function normalizeParsedDate(rawDate) {
