@@ -558,7 +558,7 @@
       border-color: var(--accent);
     }
 
-    /* 產品（專項產品卡片）樣式 */
+    /* 產品（專項產品）樣式 */
     .wallet-summary-card {
       background: var(--bg-hero);
       color: #FFFFFF;
@@ -1958,11 +1958,11 @@
                 <span>產品專項總累計</span>
                 <strong id="walletGrandTotal">NT$0</strong>
               </div>
-              <button type="button" class="wallet-add-pill" id="btnOpenWalletManager">+ 新增卡片</button>
+              <button type="button" class="wallet-add-pill" id="btnOpenWalletManager">+ 管理產品</button>
             </div>
 
             <div class="section-title">
-              <span>專項產品卡片</span>
+              <span>專項產品</span>
               <span id="walletCardCount">0 張卡片</span>
             </div>
 
@@ -2148,7 +2148,7 @@
             <button class="action-card" id="btnOpenCardManagerFromSettings">
               <div class="action-left">
                 <div class="action-badge">
-                  <span style="font-size:18px;">💳</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
                 </div>
                 <div class="action-text">
                   <strong>信用卡管理</strong>
@@ -2174,7 +2174,7 @@
             <button class="action-card" id="btnOpenRecurringManager">
               <div class="action-left">
                 <div class="action-badge">
-                  <span style="font-size:18px;">🔁</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.7 9A7 7 0 0 1 18 7l2 5"/><path d="M18.3 15A7 7 0 0 1 6 17l-2-5"/></svg>
                 </div>
                 <div class="action-text">
                   <strong>固定收支設定</strong>
@@ -2495,17 +2495,17 @@
       </div>
     </div>
 	
-    <!-- 產品卡片管理抽屜 -->
+    <!-- 產品管理抽屜 -->
     <div class="overlay" id="walletManagerOverlay" style="z-index: 62;">
       <div class="drawer" onclick="event.stopPropagation()">
         <div class="drawer-header">
-          <strong style="font-size:calc(16px * var(--font-scale));">管理產品卡片</strong>
+          <strong style="font-size:calc(16px * var(--font-scale));">管理產品</strong>
           <button class="icon-btn" id="closeWalletManagerBtn" aria-label="關閉">✕</button>
         </div>
 
         <div class="add-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span id="walletFormTitle" style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增專項產品卡片</span>
+            <span id="walletFormTitle" style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);">新增專項產品</span>
             <button type="button" id="btnCancelEditWallet" style="display:none;background:none;border:none;color:var(--text-secondary);font-size:calc(12px * var(--font-scale));font-weight:700;cursor:pointer;">取消編輯</button>
           </div>
           <div class="emoji-picker" id="walletEmojiPicker"></div>
@@ -2519,7 +2519,7 @@
           </div>
         </div>
 
-        <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);margin-top:2px;">現有產品卡片（刪除卡片不會刪除原有支出明細）</div>
+        <div style="font-size:calc(12px * var(--font-scale));font-weight:700;color:var(--text-secondary);margin-top:2px;">現有產品（刪除產片不會刪除原有支出明細）</div>
         <div class="manage-list" id="walletManageList"></div>
       </div>
     </div>
@@ -2561,7 +2561,7 @@
 
         <div class="cat-grid" id="categoryGrid"></div>
 
-		<!-- 產品卡片、信用卡與股票關聯選單 -->
+		<!-- 產品、信用卡與股票關聯選單 -->
         <div id="txAssignWrap" style="display:flex;flex-direction:column;gap:6px;">
           <div class="assign-grid-2" id="expenseAssignGrid">
             <div class="wallet-assign-bar">
@@ -2570,7 +2570,7 @@
             </div>
             <div class="wallet-assign-bar">
               <span class="wallet-assign-label">產品</span>
-              <select id="txWalletSelect" class="wallet-assign-select" aria-label="選擇產品卡片"></select>
+              <select id="txWalletSelect" class="wallet-assign-select" aria-label="選擇產品"></select>
             </div>
           </div>
           <div class="wallet-assign-bar" id="stockAssignBar">
@@ -4123,7 +4123,7 @@ window.openMatchedTxDrawer = function(stmtId) {
       showToast(`已新增「${name}」`);
     });
 
-    // ================= 產品卡片 =================
+    // ================= 產品 =================
     function renderWallets() {
       const container = document.getElementById('walletListContainer');
       document.getElementById('walletCardCount').textContent = `${wallets.length} 張卡片`;
@@ -4150,7 +4150,7 @@ window.openMatchedTxDrawer = function(stmtId) {
           </div>`;
       }).join('');
       document.getElementById('walletGrandTotal').textContent = hideSummary ? '$*******' : formatMoney(grandTotalTwd, 'NT$');
-      container.innerHTML = wallets.length === 0 ? `<div class="empty-state" style="grid-column:1/-1;">尚未建立任何產品卡片<br>點擊右上角「+ 新增卡片」建立</div>` : cardsHtml;
+      container.innerHTML = wallets.length === 0 ? `<div class="empty-state" style="grid-column:1/-1;">尚未建立任何產品<br>點擊右上角「+ 管理產品」建立</div>` : cardsHtml;
       if (document.getElementById('walletDetailOverlay').classList.contains('open') && activeWalletDetailId) renderWalletDetailModal(activeWalletDetailId);
     }
     function renderWalletDetailModal(walletId) {
@@ -4183,7 +4183,7 @@ window.openMatchedTxDrawer = function(stmtId) {
     document.getElementById('btnWalletQuickRecord').addEventListener('click', () => openDrawer(null, activeWalletDetailId || ''));
     function resetWalletForm() {
       editingWalletId = null;
-      document.getElementById('walletFormTitle').textContent = '新增專項產品卡片';
+      document.getElementById('walletFormTitle').textContent = '新增專項產品';
       document.getElementById('btnCancelEditWallet').style.display = 'none';
       document.getElementById('btnAddWalletCard').textContent = '新增';
       document.getElementById('newWalletNameInput').value = '';
@@ -4191,7 +4191,7 @@ window.openMatchedTxDrawer = function(stmtId) {
     function renderWalletManager() {
       document.getElementById('walletEmojiPicker').innerHTML = WALLET_EMOJI_PRESETS.map(em => `<button type="button" class="emoji-opt ${em === pickedWalletEmoji ? 'active' : ''}" onclick="pickWalletEmoji('${em}')">${em}</button>`).join('');
       document.getElementById('walletColorPicker').innerHTML = COLOR_PRESETS.map(col => `<button type="button" class="color-opt ${col === pickedWalletColor ? 'active' : ''}" style="background:${col};" onclick="pickWalletColor('${col}')"></button>`).join('');
-      document.getElementById('walletManageList').innerHTML = wallets.length === 0 ? `<div class="empty-state" style="padding:18px;">目前尚無產品卡片</div>`
+      document.getElementById('walletManageList').innerHTML = wallets.length === 0 ? `<div class="empty-state" style="padding:18px;">目前尚無產品</div>`
         : wallets.map(w => `<div class="manage-row ${editingWalletId === w.id ? 'editing-target' : ''}">
             <div class="manage-info" style="min-width:0;"><span style="font-size:20px;">${w.icon}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(w.name)}</span><span class="color-dot" style="background:${w.color};flex-shrink:0;"></span></div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><button type="button" class="edit-btn" onclick="startEditWalletCard('${w.id}')">編輯</button><button type="button" class="danger-btn" onclick="deleteWalletCard('${w.id}')">刪除</button></div>
@@ -4211,11 +4211,11 @@ window.openMatchedTxDrawer = function(stmtId) {
     window.pickWalletEmoji = function(em) { pickedWalletEmoji = em; renderWalletManager(); };
     window.pickWalletColor = function(col) { pickedWalletColor = col; renderWalletManager(); };
     window.deleteWalletCard = function(id) {
-      if (!confirm('確定要刪除這張產品卡片嗎？')) return;
+      if (!confirm('確定要刪除這張產品嗎？')) return;
       if (editingWalletId === id) resetWalletForm();
       wallets = wallets.filter(w => w.id !== id); saveWallets();
       if (selectedWalletId === id) selectedWalletId = '';
-      renderWalletManager(); renderWalletSelect(); renderAll(); scheduleAutoCloudSync(); showToast('已刪除產品卡片');
+      renderWalletManager(); renderWalletSelect(); renderAll(); scheduleAutoCloudSync(); showToast('已刪除產品');
     };
     document.getElementById('btnOpenWalletManager').addEventListener('click', openWalletManager);
     document.getElementById('closeWalletManagerBtn').addEventListener('click', () => { resetWalletForm(); document.getElementById('walletManagerOverlay').classList.remove('open'); });
@@ -5257,7 +5257,7 @@ window.openMatchedTxDrawer = function(stmtId) {
     // ================= 本機手動備份與匯出 =================
     function exportTransactionsCsv() {
       if (transactions.length === 0) return showToast('目前沒有資料可匯出');
-      const header = ['日期', '收支類型', '分類', '信用卡', '產品卡片', '原幣別', '原幣金額', '匯率', '折合台幣(TWD)', '備註'];
+      const header = ['日期', '收支類型', '分類', '信用卡', '產品', '原幣別', '原幣金額', '匯率', '折合台幣(TWD)', '備註'];
       const rows = transactions.map(t => {
         const cat = getCategoryMeta(t.type, t.category, t.categoryName || '已移除分類');
         const cMeta = t.type === 'expense' ? getCardMeta(t.cardId) : null;
