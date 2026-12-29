@@ -1936,7 +1936,7 @@
             <div class="card-box" style="padding:14px 16px;margin-top:14px;margin-bottom:0;">
               <details id="cardTrendDetails" class="card-trend-details">
                 <summary>
-                  <div class="track-section-title" id="cardTrendTitle">各卡月趨勢圖</div>
+                  <div class="track-section-title" id="cardTrendTitle">信用卡月折線圖</div>
                   <div style="display:flex;align-items:center;gap:6px;">
                     <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);font-weight:600;">展開圖表</span>
                     <span class="trend-arrow">▾</span>
@@ -2058,6 +2058,35 @@
             </div>
 
             <div id="stockListContainer" class="wallet-grid"></div>
+
+            <!-- 投資累計淨值折線圖（置底且預設收摺） -->
+            <div class="card-box" style="padding:14px 16px;margin-top:14px;margin-bottom:0;">
+              <details id="stockTrendDetails" class="card-trend-details">
+                <summary>
+                  <div class="track-section-title">投資折線圖</div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);font-weight:600;">展開圖表</span>
+                    <span class="trend-arrow">▾</span>
+                  </div>
+                </summary>
+                <div class="card-trend-body">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                    <!-- 投資類型篩選（全部 / 股票 / ETF ...） -->
+                    <div class="seg-group" id="stockTrendTypeGroup" style="flex-wrap:wrap;"></div>
+                    <!-- 模式切換：累計淨現金流 / 累計投入成本 -->
+                    <div class="seg-group" id="stockTrendModeGroup">
+                      <button type="button" class="seg-btn active" data-st-mode="net">累計淨現金流</button>
+                      <button type="button" class="seg-btn" data-st-mode="invested">累計投入成本</button>
+                    </div>
+                  </div>
+                  <div id="stockTrendLegend" class="card-trend-legend"></div>
+                  <div class="monthly-canvas-wrap">
+                    <canvas id="stockTrendCanvas" height="220"></canvas>
+                  </div>
+                  <div class="track-sub-note" id="stockTrendNote">依交易時間逐筆累計淨現金流：買入為負、賣出為正（從起點 0 開始累加）。</div>
+                </div>
+              </details>
+            </div>
           </div>
         </section>
 
@@ -2495,7 +2524,6 @@
             <input type="number" id="newCardClosingDayInput" class="meta-input" min="1" max="31" inputmode="numeric" placeholder="結帳日" title="每月幾號結帳 (1-31)" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">代表色</span>
             <div class="color-picker" id="cardColorPicker"></div>
           </div>
           <button type="button" class="primary-btn" id="btnAddCreditCard">新增信用卡</button>
@@ -2556,7 +2584,6 @@
             <input type="text" id="newStockCustomTypeInput" class="meta-input" maxlength="8" placeholder="自訂類型名稱" style="display:none;" />
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">代表色</span>
             <div class="color-picker" id="stockColorPicker"></div>
           </div>
           <button type="button" class="primary-btn" id="btnAddStock">新增投資</button>
@@ -2582,7 +2609,6 @@
           </div>
           <div class="emoji-picker" id="walletEmojiPicker"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">卡片代表色</span>
             <div class="color-picker" id="walletColorPicker"></div>
           </div>
           <div style="display:flex;gap:8px;">
@@ -2606,7 +2632,6 @@
             <button class="type-btn" data-type="transfer">繳款</button>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <span class="continuous-hint">長按儲存可連續記帳</span>
             <button class="danger-btn" id="btnDeleteTx" style="display:none;">刪除</button>
             <button class="icon-btn" id="closeDrawerBtn" aria-label="關閉">✕</button>
           </div>
@@ -2717,7 +2742,6 @@
           </div>
           <div class="emoji-picker" id="emojiPicker"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:calc(12px * var(--font-scale));color:var(--text-secondary);">圖表代表色</span>
             <div class="color-picker" id="colorPicker"></div>
           </div>
           <div style="display:flex;gap:8px;">
@@ -3467,7 +3491,7 @@
         if (line.length < 8) return;
         const dMatch = line.match(dateRe);
         if (!dMatch) return;
-        if (/總計|小計|應繳總額|最低應繳|帳單日|繳款截止|上期結餘|上期帳單|上期金額|上期付款|自動扣繳|繳款小計|點數折抵|刷卡現金回饋/.test(line)) return;
+        if (/總計|小計|應繳總額|最低應繳|帳單日|繳款截止|上期結餘|上期帳單|上期應繳|上期金額|上期付款|本期金額總計|本期應繳|感謝您|自動扣繳|繳款小計|點數折抵|現金回饋|掃碼回饋/.test(line)) return;
 
         let amount = NaN;
         let descEnd = line.length;
@@ -4142,6 +4166,241 @@
       }
       selectedStockId = e.target.value;
     });
+
+    let stockTrendFilterType = 'ALL';
+    let stockTrendMode = 'net'; // 'net' (累計淨現金流) | 'invested' (累計投入成本)
+    let hiddenStockTrendIds = new Set();
+
+    document.querySelectorAll('#stockTrendModeGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stockTrendMode = btn.getAttribute('data-st-mode');
+        document.querySelectorAll('#stockTrendModeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderStockTrendChart();
+      });
+    });
+
+    function renderStockTrendChart() {
+      const detailsEl = document.getElementById('stockTrendDetails');
+      if (detailsEl && !detailsEl.open) return;
+
+      const typeGroupEl = document.getElementById('stockTrendTypeGroup');
+      const legendEl = document.getElementById('stockTrendLegend');
+      const noteEl = document.getElementById('stockTrendNote');
+      const canvas = document.getElementById('stockTrendCanvas');
+      if (!typeGroupEl || !legendEl || !canvas) return;
+
+      if (noteEl) {
+        noteEl.textContent = stockTrendMode === 'net'
+          ? '依交易時間逐筆累計淨現金流：買入為負、賣出為正（從起點 0 開始累加）。'
+          : '僅統計買入金額，以正數逐筆向上累加（從起點 0 開始，觀察投入規模）。';
+      }
+
+      // 找出「有交易紀錄」的投資類型（沒有記錄的不呈現按鈕）
+      const activeTypes = [];
+      stocks.forEach(s => {
+        const hasTx = transactions.some(t => t.stockId === s.id);
+        const tName = s.assetType || '股票';
+        if (hasTx && !activeTypes.includes(tName)) activeTypes.push(tName);
+      });
+
+      if (stockTrendFilterType !== 'ALL' && !activeTypes.includes(stockTrendFilterType)) {
+        stockTrendFilterType = 'ALL';
+      }
+
+      if (activeTypes.length === 0) {
+        typeGroupEl.innerHTML = '';
+        legendEl.innerHTML = `<span style="font-size:12px;color:var(--text-secondary);">尚無投資交易紀錄，記帳時指定投資標的後將自動顯示折線圖</span>`;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      // 渲染類型切換按鈕（全部 + 有紀錄的類型）
+      const typeBtns = ['ALL', ...activeTypes];
+      typeGroupEl.innerHTML = typeBtns.map(tp => {
+        const label = tp === 'ALL' ? '全部' : tp;
+        return `<button type="button" class="seg-btn ${stockTrendFilterType === tp ? 'active' : ''}" data-st-type="${escapeHtml(tp)}">${escapeHtml(label)}</button>`;
+      }).join('');
+      typeGroupEl.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stockTrendFilterType = btn.getAttribute('data-st-type');
+          renderStockTrendChart();
+        });
+      });
+
+      // 篩選符合目前類型的標的
+      const visibleStocks = stocks.filter(s => {
+        const hasTx = transactions.some(t => t.stockId === s.id);
+        if (!hasTx) return false;
+        if (stockTrendFilterType === 'ALL') return true;
+        return (s.assetType || '股票') === stockTrendFilterType;
+      });
+
+      // 渲染單一標的膠囊按鈕
+      legendEl.innerHTML = visibleStocks.map(s => {
+        const isDim = hiddenStockTrendIds.has(s.id);
+        return `<button type="button" class="card-trend-pill ${isDim ? 'dimmed' : ''}" data-st-id="${escapeHtml(s.id)}">
+          <span class="card-trend-dot" style="background:${s.color};"></span>
+          <span>${escapeHtml(s.name)}${s.code ? ` (${escapeHtml(s.code)})` : ''}</span>
+        </button>`;
+      }).join('');
+      legendEl.querySelectorAll('.card-trend-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.getAttribute('data-st-id');
+          if (hiddenStockTrendIds.has(sid)) hiddenStockTrendIds.delete(sid);
+          else hiddenStockTrendIds.add(sid);
+          renderStockTrendChart();
+        });
+      });
+
+      // 建立折點：開頭補上起始 0 點，並依模式累加
+      const activeSeries = visibleStocks
+        .filter(s => !hiddenStockTrendIds.has(s.id))
+        .map(s => {
+          const txs = transactions
+            .filter(t => {
+              if (t.stockId !== s.id) return false;
+              return stockTrendMode === 'net'
+                ? (t.type === 'expense' || t.type === 'income')
+                : (t.type === 'expense');
+            })
+            .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+
+          let cum = 0;
+          const points = [{ date: '起點', val: 0 }];
+          txs.forEach(t => {
+            const twd = getTxTwdAmount(t);
+            if (stockTrendMode === 'net') {
+              cum += (t.type === 'income' ? twd : -twd);
+            } else {
+              cum += twd; // 累計投入成本以正數累加
+            }
+            points.push({ date: t.date, val: cum });
+          });
+          return { stock: s, points };
+        })
+        .filter(s => s.points.length > 1); // 該模式下至少有一筆交易才畫線
+
+      const canvasCtx = canvas.getContext('2d');
+      if (activeSeries.length === 0) {
+        canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      // 統一 X 軸標籤（取所有可見交易的不重複日期，最前面加上 '起點'）
+      const allDates = Array.from(
+        new Set(activeSeries.flatMap(s => s.points.slice(1).map(p => p.date)))
+      ).sort();
+      const xLabels = ['起點', ...allDates];
+      const maxLen = xLabels.length;
+
+      // 將每條線對齊到統一的日期軸（若某檔標的在該日期無交易，則沿用前一次累計值）
+      const alignedSeries = activeSeries.map(s => {
+        const dateMap = new Map();
+        s.points.forEach(p => { if (p.date !== '起點') dateMap.set(p.date, p.val); });
+        let lastVal = 0;
+        const vals = xLabels.map((lbl, idx) => {
+          if (idx === 0) return 0;
+          if (dateMap.has(lbl)) lastVal = dateMap.get(lbl);
+          return lastVal;
+        });
+        return { stock: s.stock, vals };
+      });
+
+      const allVals = alignedSeries.flatMap(s => s.vals);
+      const rawMax = Math.max(...allVals, 0);
+      const rawMin = Math.min(...allVals, 0);
+      const maxAbs = Math.max(Math.abs(rawMax), Math.abs(rawMin), 1000);
+      const useWan = maxAbs >= 10000;
+      const divisor = useWan ? 10000 : 1;
+
+      const dpr = window.devicePixelRatio || 1;
+      const cssWidth = Math.max(canvas.parentElement.clientWidth || 560, 460);
+      const cssHeight = 220;
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+      canvas.style.width = `${cssWidth}px`;
+      canvas.style.height = `${cssHeight}px`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const gridColor = isDark ? 'rgba(148,163,184,0.18)' : '#E2E8F0';
+      const textColor = isDark ? '#94A3B8' : '#64748B';
+
+      const padLeft = 56, padRight = 24, padTop = 16, padBottom = 30;
+      const plotW = cssWidth - padLeft - padRight;
+      const plotH = cssHeight - padTop - padBottom;
+      const padRange = (rawMax - rawMin) * 0.12 || 1000;
+      const niceMax = (stockTrendMode === 'invested' ? rawMax + padRange : (rawMax >= 0 ? rawMax + padRange : padRange * 0.3)) / divisor;
+      const niceMin = (stockTrendMode === 'invested' ? 0 : (rawMin <= 0 ? rawMin - padRange : -padRange * 0.3)) / divisor;
+      const span = Math.max(niceMax - niceMin, 1);
+      const valToY = v => padTop + ((niceMax - v / divisor) / span) * plotH;
+
+      // Y軸格線與數值
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const val = niceMin + (span * i) / 4;
+        const y = padTop + plotH - (plotH * i) / 4;
+        ctx.strokeStyle = gridColor; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padLeft, y); ctx.lineTo(cssWidth - padRight, y); ctx.stroke();
+        ctx.fillStyle = textColor;
+        const label = hideSummary ? '***' : (useWan ? `${val.toFixed(1)}萬` : Math.round(val).toLocaleString('zh-TW'));
+        ctx.fillText(label, padLeft - 6, y);
+      }
+
+      // 繪製 0 基準虛線
+      if (niceMin <= 0 && niceMax >= 0) {
+        const zeroY = valToY(0);
+        ctx.strokeStyle = isDark ? 'rgba(248,250,252,0.35)' : 'rgba(15,23,42,0.28)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(padLeft, zeroY); ctx.lineTo(cssWidth - padRight, zeroY); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 繪製各投資折線
+      alignedSeries.forEach(s => {
+        ctx.strokeStyle = s.stock.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        s.vals.forEach((v, i) => {
+          const x = padLeft + (i / Math.max(maxLen - 1, 1)) * plotW;
+          const y = valToY(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = s.stock.color;
+        s.vals.forEach((v, i) => {
+          const x = padLeft + (i / Math.max(maxLen - 1, 1)) * plotW;
+          const y = valToY(v);
+          ctx.beginPath(); ctx.arc(x, y, i === 0 ? 2.8 : 3.4, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+
+      // X軸日期標籤
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = textColor;
+      const step = maxLen > 8 ? Math.ceil(maxLen / 6) : 1;
+      for (let i = 0; i < maxLen; i++) {
+        if (i !== 0 && i !== maxLen - 1 && i % step !== 0) continue;
+        const x = padLeft + (i / Math.max(maxLen - 1, 1)) * plotW;
+        const rawLbl = xLabels[i];
+        const shortLbl = rawLbl === '起點' ? '起點' : rawLbl.slice(2).replace(/-/g, '/');
+        ctx.fillText(shortLbl, x, cssHeight - padBottom + 8);
+      }
+    }
+
+    const stockTrendDetailsEl = document.getElementById('stockTrendDetails');
+    if (stockTrendDetailsEl) {
+      stockTrendDetailsEl.addEventListener('toggle', () => {
+        if (stockTrendDetailsEl.open) renderStockTrendChart();
+      });
+    }
+
+
 
     function renderStocks() {
       const container = document.getElementById('stockListContainer');
