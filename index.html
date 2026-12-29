@@ -1409,6 +1409,26 @@
       background: var(--accent);
       transition: width 0.3s ease;
     }
+	
+    /* 圖表折點浮動提示框 */
+    .chart-tooltip {
+      position: fixed;
+      z-index: 120;
+      pointer-events: none;
+      background: var(--text-primary);
+      color: var(--bg-app);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: calc(11.5px * var(--font-scale));
+      font-weight: 700;
+      line-height: 1.4;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.12s ease;
+    }
+    .chart-tooltip.show { opacity: 1; }
 
     .monthly-canvas-wrap,
     .track-table-wrap {
@@ -1600,6 +1620,7 @@
 
   <div class="app-shell">
     <div id="toast" class="toast">已儲存</div>
+    <div id="stockChartTooltip" class="chart-tooltip"></div>
 
     <!-- 頂部列 -->
     <header class="top-bar">
@@ -2079,6 +2100,17 @@
                       <button type="button" class="seg-btn" data-st-mode="invested">累計投入成本</button>
                     </div>
                   </div>
+				  
+                  <div class="chart-range-bar" style="margin-bottom:8px;flex-wrap:wrap;">
+                    <input type="date" id="stockStartDate" class="chart-range-input" aria-label="投資統計開始日期" />
+                    <span class="chart-range-sep">至</span>
+                    <input type="date" id="stockEndDate" class="chart-range-input" aria-label="投資統計結束日期" />
+                    <button type="button" class="chart-range-reset" id="btnStockLastMonth">近月</button>
+                    <button type="button" class="chart-range-reset" id="btnStockLastHalfYear">近半年</button>
+                    <button type="button" class="chart-range-reset" id="btnStockCurrentYear">當年度</button>
+                    <button type="button" class="chart-range-reset" id="btnStockResetAll">全部</button>
+                  </div>
+				  
                   <div id="stockTrendLegend" class="card-trend-legend"></div>
                   <div class="monthly-canvas-wrap">
                     <canvas id="stockTrendCanvas" height="220"></canvas>
@@ -3089,6 +3121,7 @@
     let cardTrendYear = viewDate.getFullYear();
     let cardTrendMode = 'expense';
     let hiddenCardTrendIds = new Set();
+    let cardTrendPointsMeta = [];
 
     let cardStartDate = '';
     let cardEndDate = '';
@@ -3414,6 +3447,7 @@
         ctx.fillText(`${i + 1}月`, padLeft + slotW * i + slotW / 2, cssHeight - padBottom + 8);
       }
 
+      cardTrendPointsMeta = [];
       series.forEach(s => {
         ctx.strokeStyle = s.card.color;
         ctx.lineWidth = 2.5;
@@ -3430,6 +3464,15 @@
           const x = padLeft + slotW * i + slotW / 2;
           const y = valToY(v);
           ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+
+          cardTrendPointsMeta.push({
+            x,
+            y,
+            name: s.card.name,
+            color: s.card.color,
+            monthLabel: `${cardTrendYear}年 ${i + 1}月`,
+            val: v
+          });
         });
       });
     }
@@ -3451,6 +3494,50 @@
         if (cardTrendDetailsEl.open) renderCardTrendChart();
       });
     }
+
+    (function bindCardChartTooltip() {
+      const canvas = document.getElementById('cardTrendCanvas');
+      const tip = document.getElementById('stockChartTooltip');
+      if (!canvas || !tip) return;
+
+      function hideTip() {
+        tip.classList.remove('show');
+      }
+
+      function showNearestPoint(clientX, clientY, maxDist = 20) {
+        if (!cardTrendPointsMeta.length) return hideTip();
+        const rect = canvas.getBoundingClientRect();
+        const localX = clientX - rect.left;
+        const localY = clientY - rect.top;
+
+        let best = null;
+        let bestDist = maxDist;
+        for (const p of cardTrendPointsMeta) {
+          const d = Math.hypot(localX - p.x, localY - p.y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = p;
+          }
+        }
+
+        if (!best) return hideTip();
+
+        const modeText = cardTrendMode === 'expense' ? '消費' : '繳款';
+        const valText = hideSummary ? 'NT$****' : formatMoney(best.val, 'NT$');
+        tip.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${best.color};margin-right:5px;"></span>${escapeHtml(best.name)}<br><span style="opacity:0.8;font-weight:500;">${best.monthLabel} · ${modeText}</span> ${valText}`;
+
+        const tipX = Math.min(Math.max(rect.left + best.x, 76), window.innerWidth - 76);
+        const tipY = rect.top + best.y;
+        tip.style.left = `${tipX}px`;
+        tip.style.top = `${tipY}px`;
+        tip.classList.add('show');
+      }
+
+      canvas.addEventListener('mousemove', (e) => showNearestPoint(e.clientX, e.clientY, 18));
+      canvas.addEventListener('mouseleave', hideTip);
+      canvas.addEventListener('click', (e) => showNearestPoint(e.clientX, e.clientY, 26));
+      document.querySelector('.main-scroll')?.addEventListener('scroll', hideTip, { passive: true });
+    })();
 
     window.openQuickCardPayment = function(cardId) {
       openDrawer(null, '');
@@ -4170,6 +4257,89 @@
     let stockTrendFilterType = 'ALL';
     let stockTrendMode = 'net'; // 'net' (累計淨現金流) | 'invested' (累計投入成本)
     let hiddenStockTrendIds = new Set();
+    let stockTrendPointsMeta = [];
+
+    let stockStartDate = '';
+    let stockEndDate = '';
+
+    function isDateInStockRange(dateStr) {
+      if (!dateStr) return false;
+      if (stockStartDate && dateStr < stockStartDate) return false;
+      if (stockEndDate && dateStr > stockEndDate) return false;
+      return true;
+    }
+
+    function clearStockRangeActiveBtns() {
+      ['btnStockLastMonth', 'btnStockLastHalfYear', 'btnStockCurrentYear'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+    }
+
+    function applyStockPresetRange(monthsBack, activeBtnId, label) {
+      const today = new Date();
+      const start = new Date(today.getFullYear(), today.getMonth() - monthsBack, today.getDate());
+      stockStartDate = fmtIsoDate(start);
+      stockEndDate = fmtIsoDate(today);
+      document.getElementById('stockStartDate').value = stockStartDate;
+      document.getElementById('stockEndDate').value = stockEndDate;
+      clearStockRangeActiveBtns();
+      document.getElementById(activeBtnId).classList.add('active');
+      renderStockTrendChart();
+      showToast(`已切換為${label}投資走勢`);
+    }
+
+    document.getElementById('stockStartDate').addEventListener('change', (e) => {
+      clearStockRangeActiveBtns();
+      stockStartDate = e.target.value;
+      if (stockStartDate && stockEndDate && stockStartDate > stockEndDate) {
+        stockEndDate = stockStartDate;
+        document.getElementById('stockEndDate').value = stockEndDate;
+      }
+      renderStockTrendChart();
+    });
+
+    document.getElementById('stockEndDate').addEventListener('change', (e) => {
+      clearStockRangeActiveBtns();
+      stockEndDate = e.target.value;
+      if (stockStartDate && stockEndDate && stockEndDate < stockStartDate) {
+        stockStartDate = stockEndDate;
+        document.getElementById('stockStartDate').value = stockStartDate;
+      }
+      renderStockTrendChart();
+    });
+
+    document.getElementById('btnStockLastMonth').addEventListener('click', () => {
+      applyStockPresetRange(1, 'btnStockLastMonth', '近一月');
+    });
+
+    document.getElementById('btnStockLastHalfYear').addEventListener('click', () => {
+      applyStockPresetRange(6, 'btnStockLastHalfYear', '近半年');
+    });
+
+    document.getElementById('btnStockCurrentYear').addEventListener('click', () => {
+      const y = new Date().getFullYear();
+      stockStartDate = `${y}-01-01`;
+      stockEndDate = `${y}-12-31`;
+      document.getElementById('stockStartDate').value = stockStartDate;
+      document.getElementById('stockEndDate').value = stockEndDate;
+      clearStockRangeActiveBtns();
+      document.getElementById('btnStockCurrentYear').classList.add('active');
+      renderStockTrendChart();
+      showToast(`已切換為 ${y} 年度投資走勢`);
+    });
+
+    document.getElementById('btnStockResetAll').addEventListener('click', () => {
+      clearStockRangeActiveBtns();
+      stockStartDate = '';
+      stockEndDate = '';
+      document.getElementById('stockStartDate').value = '';
+      document.getElementById('stockEndDate').value = '';
+      renderStockTrendChart();
+      showToast('已顯示全部期間投資走勢');
+    });
+
+
 
     document.querySelectorAll('#stockTrendModeGroup .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -4198,7 +4368,7 @@
       // 找出「有交易紀錄」的投資類型（沒有記錄的不呈現按鈕）
       const activeTypes = [];
       stocks.forEach(s => {
-        const hasTx = transactions.some(t => t.stockId === s.id);
+        const hasTx = transactions.some(t => t.stockId === s.id && isDateInStockRange(t.date));
         const tName = s.assetType || '股票';
         if (hasTx && !activeTypes.includes(tName)) activeTypes.push(tName);
       });
@@ -4230,11 +4400,12 @@
 
       // 篩選符合目前類型的標的
       const visibleStocks = stocks.filter(s => {
-        const hasTx = transactions.some(t => t.stockId === s.id);
+        const hasTx = transactions.some(t => t.stockId === s.id && isDateInStockRange(t.date));
         if (!hasTx) return false;
         if (stockTrendFilterType === 'ALL') return true;
         return (s.assetType || '股票') === stockTrendFilterType;
       });
+
 
       // 渲染單一標的膠囊按鈕
       legendEl.innerHTML = visibleStocks.map(s => {
@@ -4259,7 +4430,7 @@
         .map(s => {
           const txs = transactions
             .filter(t => {
-              if (t.stockId !== s.id) return false;
+              if (t.stockId !== s.id || !isDateInStockRange(t.date)) return false;
               return stockTrendMode === 'net'
                 ? (t.type === 'expense' || t.type === 'income')
                 : (t.type === 'expense');
@@ -4361,7 +4532,8 @@
         ctx.setLineDash([]);
       }
 
-      // 繪製各投資折線
+      // 繪製各投資折線並記錄折點座標供 hover / tap 提示
+      stockTrendPointsMeta = [];
       alignedSeries.forEach(s => {
         ctx.strokeStyle = s.stock.color;
         ctx.lineWidth = 2.5;
@@ -4378,8 +4550,18 @@
           const x = padLeft + (i / Math.max(maxLen - 1, 1)) * plotW;
           const y = valToY(v);
           ctx.beginPath(); ctx.arc(x, y, i === 0 ? 2.8 : 3.4, 0, Math.PI * 2); ctx.fill();
+
+          stockTrendPointsMeta.push({
+            x,
+            y,
+            name: `${s.stock.name}${s.stock.code ? ` (${s.stock.code})` : ''}`,
+            color: s.stock.color,
+            date: xLabels[i],
+            val: v
+          });
         });
       });
+
 
       // X軸日期標籤
       ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = textColor;
@@ -4400,6 +4582,52 @@
       });
     }
 
+    (function bindStockChartTooltip() {
+      const canvas = document.getElementById('stockTrendCanvas');
+      const tip = document.getElementById('stockChartTooltip');
+      if (!canvas || !tip) return;
+
+      function hideTip() {
+        tip.classList.remove('show');
+      }
+
+      function showNearestPoint(clientX, clientY, maxDist = 20) {
+        if (!stockTrendPointsMeta.length) return hideTip();
+        const rect = canvas.getBoundingClientRect();
+        const localX = clientX - rect.left;
+        const localY = clientY - rect.top;
+
+        let best = null;
+        let bestDist = maxDist;
+        for (const p of stockTrendPointsMeta) {
+          const d = Math.hypot(localX - p.x, localY - p.y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = p;
+          }
+        }
+
+        if (!best) return hideTip();
+
+        const dateLabel = best.date === '起點' ? '起點' : best.date.replace(/-/g, '/');
+        const valText = hideSummary ? 'NT$****' : formatMoney(best.val, 'NT$');
+        const sign = (!hideSummary && stockTrendMode === 'net' && best.val > 0) ? '+' : '';
+        tip.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${best.color};margin-right:5px;"></span>${escapeHtml(best.name)}<br><span style="opacity:0.8;font-weight:500;">${dateLabel}</span> · ${sign}${valText}`;
+
+        const tipX = Math.min(Math.max(rect.left + best.x, 76), window.innerWidth - 76);
+        const tipY = rect.top + best.y;
+        tip.style.left = `${tipX}px`;
+        tip.style.top = `${tipY}px`;
+        tip.classList.add('show');
+      }
+
+      canvas.addEventListener('mousemove', (e) => showNearestPoint(e.clientX, e.clientY, 18));
+      canvas.addEventListener('mouseleave', hideTip);
+      canvas.addEventListener('click', (e) => {
+        showNearestPoint(e.clientX, e.clientY, 26);
+      });
+      document.querySelector('.main-scroll')?.addEventListener('scroll', hideTip, { passive: true });
+    })();
 
 
     function renderStocks() {
@@ -4447,6 +4675,7 @@
       if (document.getElementById('stockDetailOverlay').classList.contains('open') && activeStockDetailId) {
         renderStockDetailModal(activeStockDetailId);
       }
+      renderStockTrendChart();	  
     }
 
     function renderStockDetailModal(stockId) {
